@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex18 - NextGen Job Portal & Placement Prep Hub</title>
+  <meta name="description" content="Apex18 all-in-one placement portal featuring tech job listings, company hiring exam patterns, aptitude & technical preparation notes, and a topic-wise DSA sheet with in-browser code runner.">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cyber: {
+              bg: '#0b0f19',
+              card: 'rgba(17, 24, 39, 0.75)',
+              cyan: '#00f2fe',
+              blue: '#4facfe',
+              purple: '#7c3aed'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- React 18 & ReactDOM 18 for React State Hooks -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+</head>
+<body>
+
+  <!-- Navigation Header -->
+  <header class="app-header">
+    <div class="navbar-container">
+      <!-- Brand Logo -->
+      <button type="button" class="brand-logo" data-view="jobs" onclick="window.appInstance?.switchView('jobs')">
+        <span class="brand-icon">🚀</span>
+        <span>Apex<span style="color: var(--accent-cyan);">18</span></span>
+      </button>
+
+      <!-- Main Navigation Menu -->
+      <nav id="main-nav" class="main-nav">
+        <button type="button" class="nav-link active" data-view="jobs" onclick="window.appInstance?.switchView('jobs')">💼 Job Portal</button>
+        <button type="button" class="nav-link" data-view="prep" onclick="window.appInstance?.switchView('prep')">📚 Preparation Hub</button>
+        <button type="button" class="nav-link" data-view="companies" onclick="window.appInstance?.switchView('companies')">🏢 Company Patterns</button>
+        <button type="button" class="nav-link" data-view="dsa" onclick="window.appInstance?.switchView('dsa')">⚡ DSA Sheet</button>
+        <button type="button" class="nav-link" data-view="insights" onclick="window.appInstance?.switchView('insights')">📈 Market Insights</button>
+        <button type="button" class="nav-link" data-view="ats" onclick="window.appInstance?.switchView('ats')">🎯 ATS Resume Optimizer</button>
+      </nav>
+
+      <!-- Action Buttons -->
+      <div class="header-right-actions">
+        <button id="global-search-trigger" class="search-trigger-btn" title="Search everywhere (Ctrl+K)">
+          <span>🔍</span>
+          <span>Quick Search...</span>
+          <kbd>Ctrl+K</kbd>
+        </button>
+
+        <!-- Prominent Dark / Light Mode Toggle Button -->
+        <button id="theme-toggle-btn" class="theme-toggle-pill" title="Toggle Light/Dark Theme">
+          <span id="theme-toggle-icon">☀️</span>
+          <span id="theme-toggle-text">Light Mode</span>
+        </button>
+        
+        <button id="mobile-menu-btn" class="icon-btn hidden mobile-menu-btn" title="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Hero Stats Bar -->
+  <section class="stats-banner">
+    <div class="stats-container">
+      <div class="stat-item" id="widget-dsa-solved">
+        <span class="stat-icon">💻</span>
+        <div class="stat-meta">
+          <h4 id="stat-dsa-solved">0 / 13</h4>
+          <p>DSA Problems Solved</p>
+        </div>
+      </div>
+
+      <div class="stat-item" id="widget-apps">
+        <span class="stat-icon">📝</span>
+        <div class="stat-meta">
+          <h4 id="stat-apps-submitted">0</h4>
+          <p>Applications Tracked</p>
+        </div>
+      </div>
+
+      <div class="stat-item" id="widget-streak">
+        <span class="stat-icon">🔥</span>
+        <div class="stat-meta">
+          <h4 id="stat-streak">1 🔥</h4>
+          <p>Study Streak</p>
+        </div>
+      </div>
+
+      <div class="stat-item">
+        <span class="stat-icon">🏢</span>
+        <div class="stat-meta">
+          <h4>10+ MNCs</h4>
+          <p>Hiring Blueprints</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main View Container -->
+  <main id="app-view-container" class="app-container">
+    <!-- Rendered dynamically by JavaScript components -->
+  </main>
+
+  <!-- Application Entry Point -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

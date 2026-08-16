@@ -1,0 +1,20 @@
+{
+  "name": "apex18-job-prep-portal",
+  "version": "1.0.0",
+  "description": "Apex18 - NextGen Job Portal & Placement Prep Hub",
+  "main": "index.html",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "start": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}
