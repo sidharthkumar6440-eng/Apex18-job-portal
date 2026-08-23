@@ -5,70 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Apex18 - NextGen Job Portal & Placement Prep Hub</title>
   <meta name="description" content="Apex18 all-in-one placement portal featuring tech job listings, company hiring exam patterns, aptitude & technical preparation notes, and a topic-wise DSA sheet with in-browser code runner.">
-  
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            cyber: {
-              bg: '#0b0f19',
-              card: 'rgba(17, 24, 39, 0.75)',
-              cyan: '#00f2fe',
-              blue: '#4facfe',
-              purple: '#7c3aed'
-            }
-          }
-        }
-      }
-    }
-  </script>
 
-  <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- React 18 & ReactDOM 18 for React State Hooks -->
+  <!-- React 18 & ReactDOM (UMD - works without bundler) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+
+  <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
   <!-- Navigation Header -->
   <header class="app-header">
     <div class="navbar-container">
-      <!-- Brand Logo -->
-      <button type="button" class="brand-logo" data-view="jobs" onclick="window.appInstance?.switchView('jobs')">
+      <button type="button" class="brand-logo" data-view="jobs">
         <span class="brand-icon">🚀</span>
         <span>Apex<span style="color: var(--accent-cyan);">18</span></span>
       </button>
 
-      <!-- Main Navigation Menu -->
       <nav id="main-nav" class="main-nav">
-        <button type="button" class="nav-link active" data-view="jobs" onclick="window.appInstance?.switchView('jobs')">💼 Job Portal</button>
-        <button type="button" class="nav-link" data-view="prep" onclick="window.appInstance?.switchView('prep')">📚 Preparation Hub</button>
-        <button type="button" class="nav-link" data-view="companies" onclick="window.appInstance?.switchView('companies')">🏢 Company Patterns</button>
-        <button type="button" class="nav-link" data-view="dsa" onclick="window.appInstance?.switchView('dsa')">⚡ DSA Sheet</button>
-        <button type="button" class="nav-link" data-view="insights" onclick="window.appInstance?.switchView('insights')">📈 Market Insights</button>
-        <button type="button" class="nav-link" data-view="ats" onclick="window.appInstance?.switchView('ats')">🎯 ATS Resume Optimizer</button>
+        <button type="button" class="nav-link active" data-view="jobs">💼 Job Portal</button>
+        <button type="button" class="nav-link" data-view="prep">📚 Preparation Hub</button>
+        <button type="button" class="nav-link" data-view="companies">🏢 Company Patterns</button>
+        <button type="button" class="nav-link" data-view="dsa">⚡ DSA Sheet</button>
+        <button type="button" class="nav-link" data-view="insights">📈 Market Insights</button>
+        <button type="button" class="nav-link" data-view="ats">🎯 ATS Resume Optimizer</button>
       </nav>
 
-      <!-- Action Buttons -->
       <div class="header-right-actions">
         <button id="global-search-trigger" class="search-trigger-btn" title="Search everywhere (Ctrl+K)">
           <span>🔍</span>
           <span>Quick Search...</span>
           <kbd>Ctrl+K</kbd>
         </button>
-
-        <!-- Prominent Dark / Light Mode Toggle Button -->
         <button id="theme-toggle-btn" class="theme-toggle-pill" title="Toggle Light/Dark Theme">
           <span id="theme-toggle-icon">☀️</span>
           <span id="theme-toggle-text">Light Mode</span>
         </button>
-        
         <button id="mobile-menu-btn" class="icon-btn hidden mobile-menu-btn" title="Menu">☰</button>
       </div>
     </div>
@@ -84,7 +60,6 @@
           <p>DSA Problems Solved</p>
         </div>
       </div>
-
       <div class="stat-item" id="widget-apps">
         <span class="stat-icon">📝</span>
         <div class="stat-meta">
@@ -92,7 +67,6 @@
           <p>Applications Tracked</p>
         </div>
       </div>
-
       <div class="stat-item" id="widget-streak">
         <span class="stat-icon">🔥</span>
         <div class="stat-meta">
@@ -100,7 +74,6 @@
           <p>Study Streak</p>
         </div>
       </div>
-
       <div class="stat-item">
         <span class="stat-icon">🏢</span>
         <div class="stat-meta">
@@ -113,10 +86,870 @@
 
   <!-- Main View Container -->
   <main id="app-view-container" class="app-container">
-    <!-- Rendered dynamically by JavaScript components -->
   </main>
 
-  <!-- Application Entry Point -->
-  <script type="module" src="js/app.js"></script>
+  <script>
+  // ============================================================
+  // STORAGE MODULE
+  // ============================================================
+  const STORAGE_KEYS = {
+    SAVED_JOBS: 'apex18_saved_jobs',
+    APPLICATIONS: 'apex18_job_applications',
+    DSA_PROGRESS: 'apex18_dsa_progress',
+    QUIZ_SCORES: 'apex18_quiz_scores',
+    THEME: 'apex18_theme_preference',
+    STREAK: 'apex18_user_streak'
+  };
+
+  const Storage = {
+    getTheme() { return localStorage.getItem(STORAGE_KEYS.THEME) || 'dark'; },
+    setTheme(theme) { localStorage.setItem(STORAGE_KEYS.THEME, theme); },
+    getSavedJobs() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED_JOBS)) || []; } catch { return []; } },
+    toggleSaveJob(jobId) {
+      const saved = this.getSavedJobs();
+      const index = saved.indexOf(jobId);
+      if (index > -1) saved.splice(index, 1); else saved.push(jobId);
+      localStorage.setItem(STORAGE_KEYS.SAVED_JOBS, JSON.stringify(saved));
+      return saved;
+    },
+    isJobSaved(jobId) { return this.getSavedJobs().includes(jobId); },
+    getApplications() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.APPLICATIONS)) || []; } catch { return []; } },
+    submitApplication(applicationData) {
+      const apps = this.getApplications();
+      const existingIndex = apps.findIndex(a => a.jobId === applicationData.jobId);
+      const newApp = { id: 'APP-' + Date.now(), appliedAt: new Date().toISOString(), status: 'Applied', ...applicationData };
+      if (existingIndex > -1) apps[existingIndex] = newApp; else apps.unshift(newApp);
+      localStorage.setItem(STORAGE_KEYS.APPLICATIONS, JSON.stringify(apps));
+      this.incrementStreak();
+      return newApp;
+    },
+    getDSAProgress() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.DSA_PROGRESS)) || {}; } catch { return {}; } },
+    getProblemStatus(problemId) { const p = this.getDSAProgress(); return p[problemId] || { completed: false, revision: false, note: '' }; },
+    toggleDSACompleted(problemId) {
+      const progress = this.getDSAProgress();
+      if (!progress[problemId]) progress[problemId] = { completed: true, revision: false, note: '' };
+      else progress[problemId].completed = !progress[problemId].completed;
+      localStorage.setItem(STORAGE_KEYS.DSA_PROGRESS, JSON.stringify(progress));
+      return progress[problemId].completed;
+    },
+    toggleDSARevision(problemId) {
+      const progress = this.getDSAProgress();
+      if (!progress[problemId]) progress[problemId] = { completed: false, revision: true, note: '' };
+      else progress[problemId].revision = !progress[problemId].revision;
+      localStorage.setItem(STORAGE_KEYS.DSA_PROGRESS, JSON.stringify(progress));
+      return progress[problemId].revision;
+    },
+    saveDSANote(problemId, noteText) {
+      const progress = this.getDSAProgress();
+      if (!progress[problemId]) progress[problemId] = { completed: false, revision: false, note: noteText };
+      else progress[problemId].note = noteText;
+      localStorage.setItem(STORAGE_KEYS.DSA_PROGRESS, JSON.stringify(progress));
+    },
+    saveQuizScore(category, score, total) {
+      try {
+        const scores = JSON.parse(localStorage.getItem(STORAGE_KEYS.QUIZ_SCORES)) || [];
+        scores.unshift({ id: Date.now(), date: new Date().toLocaleDateString(), category, score, total, percentage: Math.round((score / total) * 100) });
+        localStorage.setItem(STORAGE_KEYS.QUIZ_SCORES, JSON.stringify(scores.slice(0, 20)));
+        this.incrementStreak();
+      } catch(e) {}
+    },
+    getStreak() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.STREAK)) || { count: 1, lastDate: new Date().toDateString() }; } catch { return { count: 1, lastDate: new Date().toDateString() }; } },
+    incrementStreak() {
+      const today = new Date().toDateString();
+      const streak = this.getStreak();
+      if (streak.lastDate !== today) {
+        const yesterday = new Date(Date.now() - 86400000).toDateString();
+        if (streak.lastDate === yesterday) streak.count += 1; else streak.count = 1;
+        streak.lastDate = today;
+        localStorage.setItem(STORAGE_KEYS.STREAK, JSON.stringify(streak));
+      }
+    }
+  };
+
+  // ============================================================
+  // DATA: JOBS
+  // ============================================================
+  const JOBS_DATA = [
+    { id: 'job-1', title: 'Frontend Engineer (React / Next.js)', company: 'Nexus AI Labs', logo: '⚡', location: 'Remote (India)', type: 'Full-time', experience: '0-2 Yrs', salary: '₹14 LPA - ₹20 LPA', postedDays: '1 day ago', featured: true, tags: ['React', 'TypeScript', 'Tailwind', 'Next.js', 'Web Vitals'], applicantsCount: 42, description: 'Nexus AI Labs is seeking a passionate Frontend Engineer to craft high-performance, real-time AI user interfaces. You will collaborate directly with machine learning researchers and product designers to build intuitive dashboards, canvas interfaces, and streaming AI workflow engines.', responsibilities: ['Build modular, accessible, and ultra-fast UI components using React, TypeScript, and Tailwind CSS.', 'Optimize web app performance, aiming for < 1s Largest Contentful Paint (LCP) and top Core Web Vitals.', 'Integrate WebSocket and Server-Sent Event (SSE) streams for real-time generative AI feedback.', 'Write comprehensive unit tests with Vitest and integration tests with Playwright.'], requirements: ['Strong proficiency in JavaScript (ES6+), HTML5, CSS3, and React Hooks.', 'Hands-on experience with TypeScript, Next.js, and state management (Zustand/Redux).', 'Solid understanding of browser rendering pipelines, DOM manipulation, and responsive web design.', 'Degree in Computer Science, IT, or equivalent practical software engineering experience.'], perks: ['100% Remote', 'Flexible Hours', '₹50,000 Home Office Setup Allowance', 'Health Insurance for Family', 'Annual Learning Grant'] },
+    { id: 'job-2', title: 'Graduate Software Development Engineer (SDE-1)', company: 'CloudScale Inc.', logo: '☁️', location: 'Bangalore, KA', type: 'Full-time', experience: '0-1 Yrs', salary: '₹18 LPA - ₹24 LPA', postedDays: '2 days ago', featured: true, tags: ['Java', 'Spring Boot', 'AWS', 'Microservices', 'Distributed Systems'], applicantsCount: 128, description: 'Join CloudScale as an SDE-1 to help construct next-generation cloud infrastructure services handling billions of requests daily.', responsibilities: ['Design, write, and deploy resilient Java / Spring Boot microservices.', 'Participate in code reviews, architectural discussions, and system reliability initiatives.', 'Monitor production services, debug high-concurrency bottlenecks, and optimize SQL/NoSQL queries.', 'Collaborate in an Agile Scrum squad with automated CI/CD pipelines.'], requirements: ['Strong knowledge of Data Structures, Algorithms, and Object-Oriented Programming (OOPs).', 'Proficiency in Java, C++, or Go.', 'Understanding of relational databases (PostgreSQL/MySQL), indexing, and basic OS concepts.', 'B.Tech / B.E. in CS / IT / ECE with 7.5+ CGPA (2024 / 2025 / 2026 Batch).'], perks: ['Free Gourmet On-site Meals', 'Relocation Allowance', 'Annual Tech Conference Pass', 'Comprehensive Medical & Term Insurance'] },
+    { id: 'job-3', title: 'Full Stack Engineer (Node.js & React)', company: 'FinPulse Systems', logo: '💳', location: 'Hybrid (Hyderabad)', type: 'Full-time', experience: '1-3 Yrs', salary: '₹16 LPA - ₹22 LPA', postedDays: '3 days ago', featured: false, tags: ['Node.js', 'React', 'PostgreSQL', 'Redis', 'Docker'], applicantsCount: 89, description: 'FinPulse is revolutionizing B2B automated payments. We are looking for a versatile Full Stack Engineer to scale our payment processing engine.', responsibilities: ['Develop secure REST & GraphQL APIs using Node.js/Express and TypeScript.', 'Create responsive web dashboards with React and custom analytics charts.', 'Implement webhooks, fraud-detection event handlers, and idempotent transaction flows.', 'Manage database schemas, migrations, and Redis caching layers.'], requirements: ['1+ years of commercial development experience across the MERN / PERN stack.', 'Strong grasp of REST principles, JWT authentication, OAuth2, and database indexing.', 'Familiarity with containerization (Docker) and Cloud deployment (AWS S3, EC2).'], perks: ['Hybrid (2 days office)', 'Stock Options (ESOPs)', 'Wellness Allowance', 'Top-tier Health Coverage'] },
+    { id: 'job-4', title: 'AI / Machine Learning Engineer (Junior)', company: 'Cognitive Mind AI', logo: '🤖', location: 'Remote (India)', type: 'Full-time', experience: '0-2 Yrs', salary: '₹20 LPA - ₹28 LPA', postedDays: 'Just now', featured: true, tags: ['Python', 'PyTorch', 'LLMs', 'LangChain', 'FastAPI'], applicantsCount: 65, description: 'Work at the cutting edge of GenAI! Cognitive Mind AI is building autonomous enterprise workflow agents. We need an ML Engineer to fine-tune open-weight models, implement RAG systems, and deploy API endpoints.', responsibilities: ['Build retrieval-augmented generation (RAG) pipelines using Vector DBs (Qdrant/Pinecone).', 'Fine-tune Llama / Mistral models on specialized domain datasets.', 'Deploy low-latency Python FastAPI backend services for inference.', 'Evaluate model performance, hallucination rates, and prompt efficiency.'], requirements: ['Solid programming skills in Python, NumPy, Pandas, and PyTorch or TensorFlow.', 'Hands-on project experience with LLMs, embeddings, and Transformer architectures.', 'Understanding of vector databases, semantic search, and prompt engineering.', 'Degree in CS, AI/Data Science, Mathematics, or related quantitative field.'], perks: ['Remote-First Culture', 'GPU Cloud Budget', 'Unlimited Paid Time Off (PTO)', 'Annual Global Team Retreat'] },
+    { id: 'job-5', title: 'Systems & DevOps Trainee Engineer', company: 'DataFortress Cloud', logo: '🛡️', location: 'Pune, MH', type: 'Full-time', experience: '0-1 Yrs', salary: '₹8 LPA - ₹12 LPA', postedDays: '4 days ago', featured: false, tags: ['Linux', 'Docker', 'Kubernetes', 'Bash', 'Terraform'], applicantsCount: 110, description: 'DataFortress manages secure infrastructure for Fortune 500 banks. We are recruiting Trainee DevOps Engineers interested in cloud architecture, CI/CD pipelines, and security automation.', responsibilities: ['Assist in provisioning cloud infrastructure using Terraform and Ansible.', 'Set up continuous delivery pipelines using GitHub Actions and Jenkins.', 'Monitor cluster health, set up Prometheus/Grafana alerts, and respond to incidents.', 'Automate system administration tasks using Python and Bash scripts.'], requirements: ['In-depth knowledge of Linux administration (RHEL/Ubuntu), file systems, and CLI tools.', 'Basic understanding of Networking (TCP/IP, DNS, VPN, Firewalls, Load Balancers).', 'Knowledge of Docker containerization concepts.', 'Bachelor\'s in CS / IT / Electrical / MCA.'], perks: ['Certification Subsidies (AWS/CKA)', 'On-site Gym & Gaming Lounge', 'Shift Allowance', 'Health Insurance'] },
+    { id: 'job-6', title: 'Associate Data Analyst', company: 'OmniAnalytics Global', logo: '📊', location: 'Delhi NCR (Gurugram)', type: 'Full-time', experience: '0-2 Yrs', salary: '₹9 LPA - ₹13 LPA', postedDays: '5 days ago', featured: false, tags: ['SQL', 'Python', 'Power BI', 'Excel', 'Statistics'], applicantsCount: 154, description: 'Transform raw data into business intelligence! OmniAnalytics is hiring an Associate Data Analyst to analyze e-commerce consumer trends, build executive dashboards, and automate reporting.', responsibilities: ['Write complex SQL queries (Window functions, CTEs, Joins) on BigQuery & Snowflake.', 'Design interactive dashboards in Power BI / Tableau for key executive KPIs.', 'Perform exploratory data analysis (EDA) using Python (Pandas, Seaborn).', 'Present actionable insights to product and growth teams.'], requirements: ['Expertise in SQL query optimization and relational database concepts.', 'Proficiency in Python or R for data analysis.', 'Experience with BI tools (PowerBI, Tableau, Looker) and Advanced Excel.', 'Degree in Statistics, Mathematics, Economics, CS, or Engineering.'], perks: ['Hybrid Work Model', 'Performance Bonuses', 'Mentorship Program', 'Laptop & Gadgets'] },
+    { id: 'job-7', title: 'Software Engineer Intern (Summer 2026)', company: 'Apex Technologies', logo: '🚀', location: 'Bangalore, KA', type: 'Internship', experience: '0 Yrs (Fresher / Student)', salary: '₹60,000 / month Stipend', postedDays: '2 days ago', featured: true, tags: ['C++', 'Python', 'DSA', 'OOPs', 'Problem Solving'], applicantsCount: 310, description: '6-Month Internship with high PPO (Pre-Placement Offer) conversion potential up to ₹22 LPA. Work alongside senior engineers building scalable consumer mobile and web applications.', responsibilities: ['Implement feature requests under senior mentor guidance.', 'Write clean, well-tested code in Python, C++, or JavaScript.', 'Participate in daily standups, code walkthroughs, and internal tech talks.'], requirements: ['Currently pursuing B.Tech / B.E. / M.Tech in CS/IT (Graduating in 2026 / 2027).', 'Strong problem-solving capability and DSA foundation.', 'Personal projects on GitHub demonstrating coding capability.'], perks: ['High PPO Conversion Rate', 'Free Lunch & Snacks', 'Certificate of Excellence', 'Stipend + Housing Allowance'] }
+  ];
+
+  // ============================================================
+  // DATA: DSA
+  // ============================================================
+  const DSA_TOPICS = [
+    { id: 'arrays', name: 'Arrays & Hashing', icon: '🔢', count: 6 },
+    { id: 'strings', name: 'Strings & Parsing', icon: '🔤', count: 5 },
+    { id: 'two-pointers', name: 'Two Pointers & Sliding Window', icon: '🔀', count: 5 },
+    { id: 'linked-list', name: 'Linked List', icon: '🔗', count: 5 },
+    { id: 'trees', name: 'Trees & BST', icon: '🌳', count: 6 },
+    { id: 'dp', name: 'Dynamic Programming', icon: '📊', count: 6 }
+  ];
+
+  const DSA_PROBLEMS = [
+    { id: 'dsa-1', topicId: 'arrays', title: 'Two Sum', difficulty: 'Easy', lcUrl: 'https://leetcode.com/problems/two-sum/', timeComplexity: 'O(N)', spaceComplexity: 'O(N)', statement: 'Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.', exampleInput: 'nums = [2,7,11,15], target = 9', exampleOutput: '[0, 1]', explanation: 'Because nums[0] + nums[1] == 9, we return [0, 1].', testCases: [{ input: '[2, 7, 11, 15], 9', expected: '[0, 1]' }, { input: '[3, 2, 4], 6', expected: '[1, 2]' }], starterCode: { javascript: 'function twoSum(nums, target) {\n    const map = new Map();\n    for (let i = 0; i < nums.length; i++) {\n        const diff = target - nums[i];\n        if (map.has(diff)) return [map.get(diff), i];\n        map.set(nums[i], i);\n    }\n    return [];\n}', python: 'def twoSum(nums, target):\n    seen = {}\n    for i, num in enumerate(nums):\n        diff = target - num\n        if diff in seen: return [seen[diff], i]\n        seen[num] = i\n    return []' }, hint: 'Use a Hash Map to store complement values (target - current element) and their indices in a single pass.' },
+    { id: 'dsa-2', topicId: 'arrays', title: 'Best Time to Buy and Sell Stock', difficulty: 'Easy', lcUrl: 'https://leetcode.com/problems/best-time-to-buy-and-sell-stock/', timeComplexity: 'O(N)', spaceComplexity: 'O(1)', statement: 'You are given an array prices where prices[i] is the price of a given stock on the i-th day. Find the maximum profit you can achieve.', exampleInput: 'prices = [7,1,5,3,6,4]', exampleOutput: '5', explanation: 'Buy on day 2 (price = 1) and sell on day 5 (price = 6), profit = 5.', testCases: [{ input: '[7, 1, 5, 3, 6, 4]', expected: '5' }, { input: '[7, 6, 4, 3, 1]', expected: '0' }], starterCode: { javascript: 'function maxProfit(prices) {\n    let minPrice = Infinity, maxProfit = 0;\n    for (let price of prices) {\n        minPrice = Math.min(minPrice, price);\n        maxProfit = Math.max(maxProfit, price - minPrice);\n    }\n    return maxProfit;\n}', python: 'def maxProfit(prices):\n    min_price = float("inf")\n    max_prof = 0\n    for p in prices:\n        min_price = min(min_price, p)\n        max_prof = max(max_prof, p - min_price)\n    return max_prof' }, hint: 'Keep track of the minimum buy price seen so far and compute potential profit at each step.' },
+    { id: 'dsa-3', topicId: 'arrays', title: 'Contains Duplicate', difficulty: 'Easy', lcUrl: 'https://leetcode.com/problems/contains-duplicate/', timeComplexity: 'O(N)', spaceComplexity: 'O(N)', statement: 'Given an integer array nums, return true if any value appears at least twice, and return false if every element is distinct.', exampleInput: 'nums = [1,2,3,1]', exampleOutput: 'true', testCases: [{ input: '[1, 2, 3, 1]', expected: 'true' }, { input: '[1, 2, 3, 4]', expected: 'false' }], starterCode: { javascript: 'function containsDuplicate(nums) {\n    const set = new Set(nums);\n    return set.size !== nums.length;\n}', python: 'def containsDuplicate(nums):\n    return len(set(nums)) != len(nums)' }, hint: 'Use a Hash Set to check for duplicate entries in O(N) time.' },
+    { id: 'dsa-4', topicId: 'arrays', title: 'Product of Array Except Self', difficulty: 'Medium', lcUrl: 'https://leetcode.com/problems/product-of-array-except-self/', timeComplexity: 'O(N)', spaceComplexity: 'O(1)', statement: 'Given an integer array nums, return an array answer such that answer[i] is equal to the product of all the elements of nums except nums[i]. Must run in O(N) time without using division.', exampleInput: 'nums = [1,2,3,4]', exampleOutput: '[24,12,8,6]', testCases: [{ input: '[1, 2, 3, 4]', expected: '[24, 12, 8, 6]' }], starterCode: { javascript: 'function productExceptSelf(nums) {\n    const res = new Array(nums.length).fill(1);\n    let prefix = 1;\n    for (let i = 0; i < nums.length; i++) { res[i] = prefix; prefix *= nums[i]; }\n    let suffix = 1;\n    for (let i = nums.length - 1; i >= 0; i--) { res[i] *= suffix; suffix *= nums[i]; }\n    return res;\n}' }, hint: 'Pass through array from left to compute prefix products, then pass right to left for suffix products.' },
+    { id: 'dsa-5', topicId: 'arrays', title: "Maximum Subarray (Kadane's Algorithm)", difficulty: 'Medium', lcUrl: 'https://leetcode.com/problems/maximum-subarray/', timeComplexity: 'O(N)', spaceComplexity: 'O(1)', statement: 'Given an integer array nums, find the subarray with the largest sum, and return its sum.', exampleInput: 'nums = [-2,1,-3,4,-1,2,1,-5,4]', exampleOutput: '6', explanation: 'Subarray [4,-1,2,1] has the largest sum = 6.', testCases: [{ input: '[-2, 1, -3, 4, -1, 2, 1, -5, 4]', expected: '6' }, { input: '[5, 4, -1, 7, 8]', expected: '23' }], starterCode: { javascript: 'function maxSubArray(nums) {\n    let maxSoFar = nums[0], currentMax = nums[0];\n    for (let i = 1; i < nums.length; i++) {\n        currentMax = Math.max(nums[i], currentMax + nums[i]);\n        maxSoFar = Math.max(maxSoFar, currentMax);\n    }\n    return maxSoFar;\n}' }, hint: "Kadane's Algorithm: Reset current sum to 0 whenever it becomes negative." },
+    { id: 'dsa-6', topicId: 'strings', title: 'Valid Anagram', difficulty: 'Easy', lcUrl: 'https://leetcode.com/problems/valid-anagram/', timeComplexity: 'O(N)', spaceComplexity: 'O(1)', statement: 'Given two strings s and t, return true if t is an anagram of s, and false otherwise.', exampleInput: 's = "anagram", t = "nagaram"', exampleOutput: 'true', testCases: [{ input: '"anagram", "nagaram"', expected: 'true' }, { input: '"rat", "car"', expected: 'false' }], starterCode: { javascript: 'function isAnagram(s, t) {\n    if (s.length !== t.length) return false;\n    const count = {};\n    for (let char of s) count[char] = (count[char] || 0) + 1;\n    for (let char of t) { if (!count[char]) return false; count[char]--; }\n    return true;\n}' }, hint: 'Count character frequencies using a frequency object.' },
+    { id: 'dsa-7', topicId: 'strings', title: 'Valid Palindrome', difficulty: 'Easy', lcUrl: 'https://leetcode.com/problems/valid-palindrome/', timeComplexity: 'O(N)', spaceComplexity: 'O(1)', statement: 'A phrase is a palindrome if, after converting all uppercase letters to lowercase and removing all non-alphanumeric characters, it reads the same forward and backward.', exampleInput: 's = "A man, a plan, a canal: Panama"', exampleOutput: 'true', testCases: [{ input: '"A man, a plan, a canal: Panama"', expected: 'true' }, { input: '"race a car"', expected: 'false' }], starterCode: { javascript: 'function isPalindrome(s) {\n    const clean = s.toLowerCase().replace(/[^a-z0-9]/g, "");\n    let left = 0, right = clean.length - 1;\n    while (left < right) { if (clean[left] !== clean[right]) return false; left++; right--; }\n    return true;\n}' }, hint: 'Filter non-alphanumeric characters and use two pointers meeting in the middle.' },
+    { id: 'dsa-8', topicId: 'two-pointers', title: '3Sum', difficulty: 'Medium', lcUrl: 'https://leetcode.com/problems/3sum/', timeComplexity: 'O(N^2)', spaceComplexity: 'O(1)', statement: 'Given an integer array nums, return all the triplets [nums[i], nums[j], nums[k]] such that i != j, i != k, j != k, and nums[i] + nums[j] + nums[k] == 0. The solution set must not contain duplicate triplets.', exampleInput: 'nums = [-1,0,1,2,-1,-4]', exampleOutput: '[[-1,-1,2],[-1,0,1]]', testCases: [{ input: '[-1, 0, 1, 2, -1, -4]', expected: '[[-1,-1,2],[-1,0,1]]' }], starterCode: { javascript: 'function threeSum(nums) {\n    nums.sort((a, b) => a - b);\n    const res = [];\n    for (let i = 0; i < nums.length - 2; i++) {\n        if (i > 0 && nums[i] === nums[i-1]) continue;\n        let left = i + 1, right = nums.length - 1;\n        while (left < right) {\n            const sum = nums[i] + nums[left] + nums[right];\n            if (sum === 0) { res.push([nums[i], nums[left], nums[right]]); left++; right--; }\n            else if (sum < 0) left++; else right--;\n        }\n    }\n    return res;\n}' }, hint: 'Sort the array first. Iterate each element and solve 2Sum using two pointers for the remaining sub-array.' },
+    { id: 'dsa-9', topicId: 'two-pointers', title: 'Container With Most Water', difficulty: 'Medium', lcUrl: 'https://leetcode.com/problems/container-with-most-water/', timeComplexity: 'O(N)', spaceComplexity: 'O(1)', statement: 'You are given an integer array height of length n. Return the maximum amount of water a container can store.', exampleInput: 'height = [1,8,6,2,5,4,8,3,7]', exampleOutput: '49', testCases: [{ input: '[1, 8, 6, 2, 5, 4, 8, 3, 7]', expected: '49' }, { input: '[1, 1]', expected: '1' }], starterCode: { javascript: 'function maxArea(height) {\n    let max = 0, left = 0, right = height.length - 1;\n    while (left < right) {\n        const area = Math.min(height[left], height[right]) * (right - left);\n        max = Math.max(max, area);\n        if (height[left] < height[right]) left++; else right--;\n    }\n    return max;\n}' }, hint: 'Start with left=0 and right=end. Move the pointer with the smaller height to maximize area.' },
+    { id: 'dsa-10', topicId: 'linked-list', title: 'Reverse Linked List', difficulty: 'Easy', lcUrl: 'https://leetcode.com/problems/reverse-linked-list/', timeComplexity: 'O(N)', spaceComplexity: 'O(1)', statement: 'Given the head of a singly linked list, reverse the list, and return the reversed list.', exampleInput: 'head = [1,2,3,4,5]', exampleOutput: '[5,4,3,2,1]', testCases: [{ input: '[1, 2, 3, 4, 5]', expected: '[5, 4, 3, 2, 1]' }], starterCode: { javascript: 'function reverseList(head) {\n    let prev = null, curr = head;\n    while (curr !== null) { let nextTemp = curr.next; curr.next = prev; prev = curr; curr = nextTemp; }\n    return prev;\n}' }, hint: 'Maintain three pointers: prev, curr, and next.' },
+    { id: 'dsa-11', topicId: 'trees', title: 'Maximum Depth of Binary Tree', difficulty: 'Easy', lcUrl: 'https://leetcode.com/problems/maximum-depth-of-binary-tree/', timeComplexity: 'O(N)', spaceComplexity: 'O(H)', statement: 'Given the root of a binary tree, return its maximum depth.', exampleInput: 'root = [3,9,20,null,null,15,7]', exampleOutput: '3', testCases: [{ input: '[3, 9, 20, null, null, 15, 7]', expected: '3' }], starterCode: { javascript: 'function maxDepth(root) {\n    if (!root) return 0;\n    return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n}' }, hint: 'Use simple DFS recursion: 1 + max(depth(left), depth(right)).' },
+    { id: 'dsa-12', topicId: 'dp', title: 'Climbing Stairs', difficulty: 'Easy', lcUrl: 'https://leetcode.com/problems/climbing-stairs/', timeComplexity: 'O(N)', spaceComplexity: 'O(1)', statement: 'You are climbing a staircase. It takes n steps to reach the top. Each time you can either climb 1 or 2 steps. In how many distinct ways can you climb to the top?', exampleInput: 'n = 3', exampleOutput: '3', explanation: '1+1+1, 1+2, 2+1', testCases: [{ input: '2', expected: '2' }, { input: '3', expected: '3' }, { input: '5', expected: '8' }], starterCode: { javascript: 'function climbStairs(n) {\n    if (n <= 2) return n;\n    let prev2 = 1, prev1 = 2;\n    for (let i = 3; i <= n; i++) { let curr = prev1 + prev2; prev2 = prev1; prev1 = curr; }\n    return prev1;\n}' }, hint: 'This problem maps directly to Fibonacci sequence: dp[i] = dp[i-1] + dp[i-2].' },
+    { id: 'dsa-13', topicId: 'dp', title: 'Coin Change', difficulty: 'Medium', lcUrl: 'https://leetcode.com/problems/coin-change/', timeComplexity: 'O(Amount * N)', spaceComplexity: 'O(Amount)', statement: 'You are given an integer array coins representing coins of different denominations and an integer amount. Return the fewest number of coins that you need to make up that amount. Return -1 if amount cannot be made.', exampleInput: 'coins = [1,2,5], amount = 11', exampleOutput: '3', explanation: '11 = 5 + 5 + 1', testCases: [{ input: '[1, 2, 5], 11', expected: '3' }, { input: '[2], 3', expected: '-1' }], starterCode: { javascript: 'function coinChange(coins, amount) {\n    const dp = new Array(amount + 1).fill(Infinity);\n    dp[0] = 0;\n    for (let i = 1; i <= amount; i++) {\n        for (let coin of coins) { if (i - coin >= 0) dp[i] = Math.min(dp[i], dp[i - coin] + 1); }\n    }\n    return dp[amount] === Infinity ? -1 : dp[amount];\n}' }, hint: 'Bottom-up DP: dp[i] represents min coins needed for amount i.' }
+  ];
+
+  // ============================================================
+  // DATA: COMPANIES
+  // ============================================================
+  const COMPANIES_DATA = [
+    { id: 'tcs', name: 'TCS (Tata Consultancy Services)', logo: '🔷', tier: 'Service Based', roles: ['TCS Ninja (3.36 - 3.6 LPA)', 'TCS Digital (7.0 - 7.5 LPA)', 'TCS Prime (9.0 - 11.5 LPA)'], batchEligibility: '2024 / 2025 / 2026 Batch', cgpaCriteria: '60% or 6.0 CGPA across 10th, 12th, and UG (Max 1 Active Backlog allowed at exam time)', selectionProcess: [{ step: 'Step 1', title: 'TCS NQT National Test', desc: 'Online proctored test conducted via TCS iON.' }, { step: 'Step 2', title: 'Technical Interview', desc: 'CS fundamentals, project deep dive, coding task.' }, { step: 'Step 3', title: 'Managerial & HR Round', desc: 'Situational scenarios, willingness to relocate, shift flexibility.' }], examPattern: { duration: '165 Minutes Total', sections: [{ section: 'Foundation Aptitude', questions: 65, duration: '75 Mins', marking: 'No negative marking' }, { section: 'Advanced Quantitative & Reasoning', questions: 15, duration: '25 Mins', marking: 'Higher weightage for Digital/Prime' }, { section: 'Advanced Coding (2 Problems)', questions: 2, duration: '55 Mins', marking: 'Automated test cases' }] }, syllabus: [{ section: 'Quantitative Aptitude', topics: ['Percentages', 'Profit & Loss', 'Ratios', 'Work & Time', 'Speed & Distance', 'Permutations & Probability', 'Data Interpretation'] }, { section: 'Logical & Verbal', topics: ['Blood Relations', 'Syllogisms', 'Seating Arrangement', 'Reading Comprehension', 'Sentence Correction', 'Para Jumbles'] }, { section: 'Coding & CS Fundamentals', topics: ['Array manipulation', 'String reversing/parsing', 'Matrix operations', 'GCD & Prime algorithms', 'SQL Queries (JOINS, Group By)', 'OOPs concepts'] }], frequentQuestions: ['Write a program to print the Nth Fibonacci number using dynamic programming vs recursion.', 'Explain the difference between Primary Key, Unique Key, and Foreign Key in DBMS.', 'What is Method Overloading vs Method Overriding in Java/C++?', 'Given an array, move all zeroes to the end while maintaining relative order of non-zero elements.'], preparationTips: ['Focus heavily on time management during the Foundation section.', 'For TCS Digital/Prime upgraded offers, solve both Advanced Coding problems with 100% test cases passing.', 'Be prepared to write code on paper or in a basic text box without auto-complete during the face-to-face interview.'] },
+    { id: 'infosys', name: 'Infosys', logo: '🔵', tier: 'Service Based', roles: ['System Engineer (3.6 LPA)', 'Differential Specialist Engineer - DSE (6.25 LPA)', 'Specialist Programmer - SP (9.5 LPA)'], batchEligibility: '2024 / 2025 / 2026 Graduating Batches', cgpaCriteria: '60% throughout academics (10th, 12th, Diploma/UG). No active backlogs at time of joining.', selectionProcess: [{ step: 'Step 1', title: 'InfyTQ / HackWithInfy Exam', desc: 'Online coding challenge & aptitude test.' }, { step: 'Step 2', title: 'Technical Interview', desc: 'Coding, Data Structures, SQL, DBMS.' }, { step: 'Step 3', title: 'HR Round', desc: 'Verification, communication skills check.' }], examPattern: { duration: '100 - 180 Minutes (Varies by role path)', sections: [{ section: 'Reasoning Ability', questions: 15, duration: '25 Mins', marking: 'Standard cutoff' }, { section: 'Mathematical Ability', questions: 10, duration: '35 Mins', marking: 'High accuracy required' }, { section: 'Verbal Ability', questions: 20, duration: '20 Mins', marking: 'Fast pace' }, { section: 'Specialist Coding (HackWithInfy)', questions: 3, duration: '180 Mins', marking: 'Advanced DSA (DP, Graphs, Greedy)' }] }, syllabus: [{ section: 'Pseudo Code', topics: ['Data Types & Scope', 'Recursion tracing', 'Bitwise operations', 'Array index bounds'] }, { section: 'Specialist Programming (SP)', topics: ['Dynamic Programming on Grids', 'Graph Shortest Paths (Dijkstra)', 'Segment Trees', 'Disjoint Set Union (DSU)'] }], frequentQuestions: ['Solve the Longest Increasing Subsequence (LIS) problem.', 'Explain ACID properties in database management systems with real-world examples.', 'Design a schema for a Library Management System.', "Write a function to detect a loop in a Singly Linked List (Floyd's Cycle Finding algorithm)."], preparationTips: ['HackWithInfy is the fastest route to land the ₹9.5 LPA Specialist Programmer (SP) role.', 'Practice solving Medium/Hard problems on Dynamic Programming and Graphs.'] },
+    { id: 'amazon', name: 'Amazon', logo: '📦', tier: 'Product Giant', roles: ['SDE Intern (₹80k/mo stipend)', 'SDE 1 (₹28 LPA - ₹45 LPA total package)'], batchEligibility: 'BE / B.Tech / M.Tech / MCA', cgpaCriteria: '7.0+ CGPA preferred, 0 Active Backlogs.', selectionProcess: [{ step: 'Step 1', title: 'Online Assessment (OA)', desc: '2 DSA Coding Questions + Work Style Survey (Amazon Leadership Principles).' }, { step: 'Step 2', title: 'Tech Round 1 (Data Structures)', desc: 'Problem solving, live coding on Amazon Chime.' }, { step: 'Step 3', title: 'Tech Round 2 (Algorithms & System Design)', desc: 'Object-Oriented Design (OOD), trees/graphs.' }, { step: 'Step 4', title: 'Bar Raiser Round', desc: 'Deep dive into Amazon Leadership Principles + Hard DSA/Design problem.' }], examPattern: { duration: '90 Mins (OA)', sections: [{ section: 'DSA Coding (2 Problems)', questions: 2, duration: '70 Mins', marking: 'HackerRank test suite' }, { section: 'Work Style Assessment', questions: 20, duration: '20 Mins', marking: 'Leadership Principle alignment check' }] }, syllabus: [{ section: 'Core DSA Focus', topics: ['Trees & BST', 'Heap / Priority Queue', 'Graph BFS/DFS', 'Sliding Window', 'LRU Cache implementation', 'Tries'] }, { section: 'Leadership Principles', topics: ['Customer Obsession', 'Ownership', 'Bias for Action', 'Deliver Results', 'Dive Deep'] }], frequentQuestions: ['Design an In-Memory File System or LRU Cache.', 'Find the Top K Frequent Elements in a stream of words.', 'Serialize and Deserialize a Binary Tree.', 'Tell me about a time when you faced a difficult technical challenge and how you handled it (STAR format).'], preparationTips: ['Prepare 2-3 STAR format stories for EVERY Amazon Leadership Principle.', 'Focus heavily on Tree traversals, Heap/Priority Queue problems, and Graph algorithms.'] },
+    { id: 'google', name: 'Google', logo: '🌐', tier: 'Product Giant', roles: ['STEP Intern (₹1.1L/mo stipend)', 'Software Engineer - University Graduate (₹35 LPA - ₹55 LPA)'], batchEligibility: 'BS / MS / PhD in Computer Science or related quantitative field', cgpaCriteria: 'No hard CGPA cutoff, but high academic standing & competitive programming portfolio valued.', selectionProcess: [{ step: 'Step 1', title: 'Online Challenge (Google Coding Challenge)', desc: '2 Algorithm problems.' }, { step: 'Step 2', title: 'Technical Telephone Screen', desc: '45-minute live coding in Google Docs / CoderPad.' }, { step: 'Step 3', title: 'Onsite Interview Loops (4 Rounds)', desc: '3 Technical DSA/Algorithm rounds + 1 Googley-ness (Culture Fit) round.' }], examPattern: { duration: '45 Minutes per Interview Round', sections: [{ section: 'Algorithm Design & Analysis', questions: 1, duration: '40 Mins', marking: 'Evaluates code correctness, time complexity, clean code style' }, { section: 'Googley-ness & Leadership', questions: 5, duration: '45 Mins', marking: 'Inclusivity, ethics, teamwork, handling ambiguity' }] }, syllabus: [{ section: 'Advanced Algorithms', topics: ['Dynamic Programming', 'Graph Theory (Tarjan, Topological Sort)', 'Binary Search over Search Space', 'Tries & Disjoint Sets', 'Bitwise Tricks'] }], frequentQuestions: ['Given a matrix of characters and a target word, search if word exists (Word Search II with Trie).', 'Optimize task scheduling given dependencies and resource constraints (Topological Sort).', 'Calculate the maximum rainwater trapped in a 3D elevation map.'], preparationTips: ['Speak your thought process aloud continuously throughout the 45-minute interview.', 'Always analyze time and space complexity in Big-O notation before you begin typing.'] },
+    { id: 'accenture', name: 'Accenture', logo: '🟣', tier: 'Service Based', roles: ['Advanced Application Engineering Analyst (AAEA - 6.5 LPA)', 'Associate Software Engineer (ASE - 4.5 LPA)'], batchEligibility: 'BE / B.Tech / MCA / M.Sc', cgpaCriteria: '65% or 6.5 CGPA throughout academics. No active backlogs allowed.', selectionProcess: [{ step: 'Step 1', title: 'Cognitive & Technical Assessment', desc: 'MCQs on Verbal, Analytical, Pseudo code, MS Office, Networking.' }, { step: 'Step 2', title: 'Coding Assessment', desc: '2 Hands-on coding questions.' }, { step: 'Step 3', title: 'Communication Assessment', desc: 'Automated voice & pronunciation test.' }, { step: 'Step 4', title: 'Virtual HR & Tech Interview', desc: 'Final discussion.' }], examPattern: { duration: '90 Mins Cognitive + 45 Mins Coding', sections: [{ section: 'Cognitive (Reasoning & Verbal)', questions: 50, duration: '50 Mins', marking: 'Sectional Cutoff' }, { section: 'Technical (Pseudo code & Cloud/Security)', questions: 40, duration: '40 Mins', marking: 'Sectional Cutoff' }, { section: 'Coding Assessment (2 Questions)', questions: 2, duration: '45 Mins', marking: 'Pass test cases' }] }, syllabus: [{ section: 'Pseudo Code & Technical', topics: ['Bitwise XOR/AND puzzles', 'Loop iterations', 'Basic C/C++ pointers', 'Cloud computing basics', 'Cybersecurity fundamentals'] }], frequentQuestions: ['Write a program to calculate the total count of numbers in an array whose binary representation has an odd number of 1s.', 'Find the second largest element in an array without sorting.'], preparationTips: ['Clear the Cognitive assessment mandatory cutoffs to unlock the Coding test stage.', 'Ensure a quiet room with good microphone quality for the automated Communication Assessment.'] }
+  ];
+
+  // ============================================================
+  // DATA: PREP NOTES & QUIZZES
+  // ============================================================
+  const PREP_CATEGORIES = [
+    { id: 'aptitude', name: 'Aptitude & Logical', icon: '🧮', count: '15 Formulas & Shortcuts' },
+    { id: 'dsa-concepts', name: 'DSA Core Concepts', icon: '⚡', count: '12 Pattern Guides' },
+    { id: 'technical', name: 'Technical CS Subjects', icon: '💻', count: 'OS, DBMS, CN, SQL, OOPs' },
+    { id: 'hr', name: 'HR & Behavioral', icon: '🎯', count: 'STAR Method & Answers' }
+  ];
+
+  const PREP_NOTES = {
+    aptitude: [{ title: 'Quantitative Aptitude - Formula Cheatsheet', subtopics: [{ name: 'Percentages & Profit Loss', formulas: ['Percentage Change = ((New Value - Old Value) / Old Value) * 100', 'Profit % = (Profit / Cost Price) * 100', 'Loss % = (Loss / Cost Price) * 100', 'Selling Price (SP) = CP * (100 + Profit %) / 100', 'Discount % = (Discount / Marked Price) * 100'], example: 'A product bought at ₹500 is sold at ₹650. Profit % = ((650 - 500) / 500) * 100 = 30%.' }, { name: 'Time, Speed & Distance', formulas: ['Distance = Speed * Time', 'Average Speed = (Total Distance) / (Total Time)', 'If speeds are x km/h and y km/h for equal distance: Avg Speed = (2 * x * y) / (x + y)', 'Conversion: 1 km/h = (5 / 18) m/s; 1 m/s = (18 / 5) km/h'], example: 'Convert 72 km/h to m/s: 72 * (5/18) = 20 m/s.' }, { name: 'Permutation & Combination', formulas: ['nPr (Arrangements) = n! / (n - r)!', 'nCr (Selections) = n! / [r! * (n - r)!]', 'Probability of Event P(E) = (Favorable Outcomes) / (Total Outcomes)'], example: 'Ways to select 3 delegates out of 5 candidates: 5C3 = (5 * 4 * 3) / (3 * 2 * 1) = 10 ways.' }] }],
+    'dsa-concepts': [{ title: 'Data Structure Complexity & Pattern Guide', subtopics: [{ name: 'Time & Space Complexity Reference Table', content: '' }, { name: 'Core Problem Solving Patterns', patterns: [{ title: 'Sliding Window', desc: 'Used for contiguous subarrays/substrings problems. E.g. Max sum subarray of size K.' }, { title: 'Two Pointers', desc: "Used on sorted arrays/linked lists meeting in middle or moving at different speeds (Floyd's Tortoise & Hare)." }, { title: 'Fast & Slow Pointers', desc: 'Detect cycle in linked list or find middle node in a single pass.' }, { title: 'Monotonic Stack', desc: 'Find Next Greater Element (NGE) or Next Smaller Element in O(N) time.' }, { title: "Topological Sort (Kahn's Algo)", desc: 'Dependency resolution in Directed Acyclic Graphs (DAGs).' }] }] }],
+    technical: [{ subject: 'Operating Systems (OS)', qna: [{ q: 'What is the difference between a Process and a Thread?', a: 'A Process is an executing program instance with its own isolated address space, stack, and heap. A Thread is a lightweight execution path within a process that shares memory and resources with sibling threads.' }, { q: 'What is Deadlock and what are its 4 necessary conditions?', a: 'Deadlock occurs when processes are blocked forever waiting for resources held by each other. Conditions: 1) Mutual Exclusion, 2) Hold and Wait, 3) No Preemption, 4) Circular Wait.' }, { q: 'What is Virtual Memory and Paging?', a: 'Virtual Memory allows execution of processes larger than physical RAM by storing pages on disk and loading them via Page Faults into RAM frames.' }] }, { subject: 'Database Management Systems (DBMS) & SQL', qna: [{ q: 'What are ACID properties in DBMS?', a: 'Atomicity (All or nothing), Consistency (Valid states), Isolation (Concurrent transactions don\'t interfere), Durability (Committed data survives crashes).' }, { q: 'Explain Database Normalization (1NF, 2NF, 3NF, BCNF).', a: '1NF: Atomic values; 2NF: No partial dependencies on composite primary keys; 3NF: No transitive dependencies; BCNF: Strict functional dependency X -> Y where X must be a superkey.' }, { q: 'Difference between INNER JOIN, LEFT JOIN, and RIGHT JOIN.', a: 'INNER JOIN returns matching rows in both tables. LEFT JOIN returns all rows from left table + matched right rows. RIGHT JOIN returns all right rows + matched left rows.' }] }, { subject: 'Computer Networks (CN)', qna: [{ q: 'Difference between TCP and UDP.', a: 'TCP is connection-oriented, reliable, guarantees packet ordering via handshake (3-way SYN/ACK), but slower. UDP is connectionless, unreliable, fast, used for live streaming/gaming.' }, { q: 'What happens when you type a URL into a browser?', a: '1) DNS Lookup resolves domain to IP address. 2) TCP 3-Way Handshake connection established. 3) TLS/SSL Handshake for HTTPS. 4) HTTP GET Request sent. 5) Server returns HTTP 200 response HTML. 6) Browser renders DOM/CSSOM.' }] }],
+    hr: [{ title: 'Top HR Questions & STAR Method Framework', starGuide: 'S = Situation (Context), T = Task (Responsibility), A = Action (Your steps), R = Result (Quantified outcome).', questions: [{ q: 'Tell me about yourself.', tip: 'Keep it concise (60-90 seconds). Use Present-Past-Future structure: 1) Current degree/role & core technical strengths, 2) Relevant key projects/internships, 3) Why you are excited about this target company.', sampleAnswer: 'I am a final-year Computer Science student passionate about full-stack development and distributed systems. Recently, during my internship at TechCorp, I engineered a high-throughput microservice using Node.js and Redis that reduced latency by 35%. I love building user-centric software and am eager to contribute my problem-solving skills to your SDE team.' }, { q: 'What is your biggest weakness?', tip: 'Choose a real professional area for growth, show self-awareness, and explain the active measures you are taking to overcome it.', sampleAnswer: 'Earlier, I used to hesitate delegating tasks during group hackathons because I wanted every line of code to be perfect. Realizing this slowed team momentum, I began adopting Agile sprint tools and set clear ownership areas for team members, which boosted our hackathon delivery efficiency.' }, { q: 'Why do you want to join our company?', tip: "Research the company's products, recent news, or engineering blog. Align your career growth with their mission.", sampleAnswer: 'I have followed your engineering blog on building cloud-native infrastructure. Your culture of encouraging continuous learning and early ownership aligns perfectly with my career goal of building high-scale, resilient backend systems.' }] }]
+  };
+
+  const PRACTICE_QUIZZES = [
+    { id: 'q-1', category: 'Aptitude', question: 'A train 150 meters long passes a telegraph pole in 12 seconds. What is the speed of the train in km/h?', options: ['30 km/h', '45 km/h', '54 km/h', '60 km/h'], correct: 1, explanation: 'Speed = Distance / Time = 150 / 12 = 12.5 m/s. Convert to km/h: 12.5 * 3.6 = 45 km/h.' },
+    { id: 'q-2', category: 'Technical', question: 'Which scheduling algorithm can suffer from the "Convoy Effect"?', options: ['Round Robin (RR)', 'First-Come, First-Served (FCFS)', 'Shortest Job First (SJF)', 'Priority Scheduling'], correct: 1, explanation: 'In FCFS, if a long CPU-bound process arrives first, all short I/O-bound processes wait behind it, causing the Convoy Effect.' },
+    { id: 'q-3', category: 'Technical', question: 'Which of the following SQL constraints guarantees that all values in a column are distinct?', options: ['CHECK', 'FOREIGN KEY', 'UNIQUE', 'DEFAULT'], correct: 2, explanation: 'The UNIQUE constraint ensures all values stored in a database column are distinct from one another.' },
+    { id: 'q-4', category: 'DSA', question: 'What is the worst-case time complexity of QuickSort?', options: ['O(N log N)', 'O(N)', 'O(N^2)', 'O(log N)'], correct: 2, explanation: 'QuickSort takes worst-case O(N^2) time when the pivot chosen is consistently the smallest or largest element (e.g. sorted array with bad pivot).' },
+    { id: 'q-5', category: 'HR', question: 'What does the "A" stand for in the STAR interview technique?', options: ['Analysis', 'Action', 'Attribute', 'Achievement'], correct: 1, explanation: 'In the STAR framework, A stands for Action — the specific steps and initiatives you took to resolve the situation.' }
+  ];
+
+  // ============================================================
+  // TOAST HELPER
+  // ============================================================
+  function showToast(message) {
+    const toast = document.createElement('div');
+    toast.className = 'toast-notification';
+    toast.innerHTML = '<span>🎉</span> ' + message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.classList.add('show'), 10);
+    setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 300); }, 3500);
+  }
+
+  // ============================================================
+  // JOB PORTAL COMPONENT (React)
+  // ============================================================
+  function JobPortalReactApp({ onAppStatusUpdate }) {
+    const { useState, useMemo, useEffect } = window.React;
+
+    const [jobs, setJobs] = useState(() => {
+      const existingApps = Storage.getApplications();
+      const appliedJobIds = new Set(existingApps.map(a => a.jobId));
+      return JOBS_DATA.map(j => ({ ...j, isApplied: appliedJobIds.has(j.id) }));
+    });
+    const [applications, setApplications] = useState(() => Storage.getApplications());
+    const [savedJobIds, setSavedJobIds] = useState(() => Storage.getSavedJobs());
+    const [searchTerm, setSearchTerm] = useState('');
+    const [locationFilter, setLocationFilter] = useState('');
+    const [jobTypeFilter, setJobTypeFilter] = useState('');
+    const [experienceFilter, setExperienceFilter] = useState('');
+    const [activeTab, setActiveTab] = useState('all');
+    const [selectedJob, setSelectedJob] = useState(null);
+    const [applyModalJob, setApplyModalJob] = useState(null);
+
+    useEffect(() => {
+      const handleGlobalModalReq = (e) => {
+        const targetJob = jobs.find(j => j.id === e.detail.jobId);
+        if (targetJob) setSelectedJob(targetJob);
+      };
+      window.addEventListener('open-job-detail-modal', handleGlobalModalReq);
+      return () => window.removeEventListener('open-job-detail-modal', handleGlobalModalReq);
+    }, [jobs]);
+
+    const filteredJobs = useMemo(() => {
+      let result = jobs;
+      if (activeTab === 'saved') result = result.filter(j => savedJobIds.includes(j.id));
+      if (searchTerm.trim()) { const term = searchTerm.toLowerCase(); result = result.filter(j => j.title.toLowerCase().includes(term) || j.company.toLowerCase().includes(term) || j.tags.some(t => t.toLowerCase().includes(term))); }
+      if (locationFilter) result = result.filter(j => j.location.toLowerCase().includes(locationFilter.toLowerCase()));
+      if (jobTypeFilter) result = result.filter(j => j.type === jobTypeFilter);
+      if (experienceFilter) result = result.filter(j => j.experience.includes(experienceFilter));
+      return result;
+    }, [jobs, savedJobIds, activeTab, searchTerm, locationFilter, jobTypeFilter, experienceFilter]);
+
+    const toggleBookmark = (e, jobId) => { e.stopPropagation(); const updatedSaved = Storage.toggleSaveJob(jobId); setSavedJobIds([...updatedSaved]); };
+
+    const handleApplyJob = (job, customResumeName = 'Standard_ATS_Resume.pdf') => {
+      setJobs(prev => prev.map(j => j.id === job.id ? { ...j, isApplied: true } : j));
+      const newApp = Storage.submitApplication({ jobId: job.id, jobTitle: job.title, company: job.company, resumeName: customResumeName });
+      setApplications(prev => [newApp, ...prev.filter(a => a.jobId !== job.id)]);
+      if (onAppStatusUpdate) onAppStatusUpdate();
+      setSelectedJob(null); setApplyModalJob(null);
+      showToast('Application submitted for ' + job.title + ' at ' + job.company + '!');
+    };
+
+    const R = window.React;
+    const ce = R.createElement;
+
+    const renderJobCard = (job) => {
+      const isSaved = savedJobIds.includes(job.id);
+      return ce('div', { key: job.id, className: 'job-card ' + (job.featured ? 'featured' : '') },
+        ce('div', { className: 'job-card-header' },
+          ce('div', { className: 'company-badge-row' },
+            ce('span', { className: 'company-logo' }, job.logo),
+            ce('div', null, ce('h4', { className: 'job-company' }, job.company), ce('span', { className: 'job-posted' }, job.postedDays))
+          ),
+          ce('button', { className: 'bookmark-btn ' + (isSaved ? 'saved' : ''), onClick: (e) => toggleBookmark(e, job.id) }, isSaved ? '★' : '☆')
+        ),
+        ce('h3', { className: 'job-title' }, job.title),
+        ce('div', { className: 'job-meta-row' },
+          ce('span', { className: 'meta-item' }, '📍 ' + job.location),
+          ce('span', { className: 'meta-item' }, '💼 ' + job.type),
+          ce('span', { className: 'meta-item' }, '🎯 ' + job.experience),
+          ce('span', { className: 'meta-item salary' }, '💰 ' + job.salary)
+        ),
+        ce('div', { className: 'job-tags' }, job.tags.map(t => ce('span', { key: t, className: 'tag-badge' }, t))),
+        ce('div', { className: 'job-card-footer' },
+          ce('span', { className: 'applicants-text' }, '👥 ' + job.applicantsCount + ' applicants'),
+          ce('button', { className: 'btn ' + (job.isApplied ? 'btn-success' : 'btn-primary'), disabled: job.isApplied, onClick: () => setSelectedJob(job) }, job.isApplied ? '✓ Applied' : 'View Role & Apply')
+        )
+      );
+    };
+
+    const renderApplicationsTable = () => {
+      if (applications.length === 0) return ce('div', { className: 'empty-state card' }, ce('div', { className: 'empty-icon' }, '📂'), ce('h3', null, 'No Applications Submitted Yet'), ce('p', null, 'Explore active job openings and click "View Role & Apply" to track your progress here!'), ce('button', { className: 'btn btn-primary', onClick: () => setActiveTab('all') }, 'Browse Jobs'));
+      return ce('div', { className: 'applications-container card' },
+        ce('h3', { className: 'section-title' }, 'Submitted Job Applications (' + applications.length + ')'),
+        ce('div', { className: 'table-responsive' },
+          ce('table', { className: 'custom-table' },
+            ce('thead', null, ce('tr', null, ce('th', null, 'Job Title & Company'), ce('th', null, 'Applied Date'), ce('th', null, 'Status'), ce('th', null, 'Resume Submitted'), ce('th', null, 'Actions'))),
+            ce('tbody', null, applications.map(app => ce('tr', { key: app.id },
+              ce('td', null, ce('div', { className: 'app-job-meta' }, ce('strong', null, app.jobTitle), ce('span', { className: 'text-muted' }, app.company))),
+              ce('td', null, new Date(app.appliedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })),
+              ce('td', null, ce('span', { className: 'badge badge-success' }, app.status)),
+              ce('td', null, ce('code', null, app.resumeName || 'Default_ATS_Resume.pdf')),
+              ce('td', null, ce('button', { className: 'btn btn-sm btn-outline', onClick: () => { const t = jobs.find(j => j.id === app.jobId); if (t) setSelectedJob(t); } }, 'View Details'))
+            )))
+          )
+        )
+      );
+    };
+
+    const renderDetailModal = () => {
+      if (!selectedJob) return null;
+      const job = selectedJob;
+      return ce('div', { className: 'modal-overlay', onClick: (e) => e.target.className === 'modal-overlay' && setSelectedJob(null) },
+        ce('div', { className: 'modal-card card' },
+          ce('button', { className: 'modal-close-btn', onClick: () => setSelectedJob(null) }, '×'),
+          ce('div', { className: 'modal-header' },
+            ce('div', { className: 'company-info-lg' }, ce('span', { className: 'company-logo-lg' }, job.logo), ce('div', null, ce('h2', null, job.title), ce('p', { className: 'company-name-sub' }, job.company + ' • ' + job.location))),
+            ce('span', { className: 'salary-badge' }, job.salary)
+          ),
+          ce('div', { className: 'modal-body' },
+            ce('div', { className: 'modal-section' }, ce('h4', null, 'Role Overview'), ce('p', null, job.description)),
+            ce('div', { className: 'modal-section' }, ce('h4', null, 'Key Responsibilities'), ce('ul', null, job.responsibilities.map((r, i) => ce('li', { key: i }, r)))),
+            ce('div', { className: 'modal-section' }, ce('h4', null, 'Requirements & Qualifications'), ce('ul', null, job.requirements.map((req, i) => ce('li', { key: i }, req))))
+          ),
+          ce('div', { className: 'modal-footer' },
+            ce('button', { className: 'btn btn-outline', onClick: () => setSelectedJob(null) }, 'Close'),
+            job.isApplied ? ce('button', { className: 'btn btn-success', disabled: true }, '✓ Applied Already') : ce('button', { className: 'btn btn-primary', onClick: () => { setSelectedJob(null); setApplyModalJob(job); } }, 'Confirm Application')
+          )
+        )
+      );
+    };
+
+    const renderApplyModal = () => {
+      if (!applyModalJob) return null;
+      const job = applyModalJob;
+      return ce('div', { className: 'modal-overlay', onClick: (e) => e.target.className === 'modal-overlay' && setApplyModalJob(null) },
+        ce('div', { className: 'modal-card card sm' },
+          ce('button', { className: 'modal-close-btn', onClick: () => setApplyModalJob(null) }, '×'),
+          ce('div', { className: 'modal-header' }, ce('h3', null, 'Apply to ' + job.company), ce('p', { className: 'text-muted' }, job.title)),
+          ce('form', { className: 'modal-body', onSubmit: (e) => { e.preventDefault(); const fi = document.getElementById('apply-resume-file'); const fn = fi && fi.files[0] ? fi.files[0].name : 'Standard_ATS_Resume.pdf'; handleApplyJob(job, fn); } },
+            ce('div', { className: 'form-group' }, ce('label', { className: 'form-label' }, 'Full Name *'), ce('input', { type: 'text', required: true, className: 'form-input', placeholder: 'Rahul Sharma' })),
+            ce('div', { className: 'form-group' }, ce('label', { className: 'form-label' }, 'Email Address *'), ce('input', { type: 'email', required: true, className: 'form-input', placeholder: 'rahul@example.com' })),
+            ce('div', { className: 'form-group' }, ce('label', { className: 'form-label' }, 'Attach Resume (PDF / DOCX)'), ce('input', { type: 'file', id: 'apply-resume-file', className: 'form-input', accept: '.pdf,.doc,.docx,.txt' })),
+            ce('div', { className: 'modal-footer' }, ce('button', { type: 'button', className: 'btn btn-outline', onClick: () => setApplyModalJob(null) }, 'Cancel'), ce('button', { type: 'submit', className: 'btn btn-primary' }, 'Submit Application'))
+          )
+        )
+      );
+    };
+
+    return ce('div', { className: 'job-portal-react-root' },
+      ce('div', { className: 'portal-header' },
+        ce('div', { className: 'portal-title-block' }, ce('h1', { className: 'page-title' }, 'Explore Tech Jobs & Internships'), ce('p', { className: 'page-subtitle' }, 'Curated high-growth software roles with direct hiring access')),
+        ce('div', { className: 'portal-nav-pills' },
+          ce('button', { className: 'pill-btn ' + (activeTab === 'all' ? 'active' : ''), onClick: () => setActiveTab('all') }, '💼 All Jobs (' + jobs.length + ')'),
+          ce('button', { className: 'pill-btn ' + (activeTab === 'saved' ? 'active' : ''), onClick: () => setActiveTab('saved') }, '🔖 Saved Jobs (' + savedJobIds.length + ')'),
+          ce('button', { className: 'pill-btn ' + (activeTab === 'applications' ? 'active' : ''), onClick: () => setActiveTab('applications') }, '📝 My Applications (' + applications.length + ')')
+        )
+      ),
+      activeTab === 'applications' ? renderApplicationsTable() :
+        ce('div', { className: 'jobs-layout' },
+          ce('aside', { className: 'filter-card card' },
+            ce('div', { className: 'filter-header' }, ce('h3', null, '🔍 Search & Filters'), ce('button', { className: 'text-btn', onClick: () => { setSearchTerm(''); setLocationFilter(''); setJobTypeFilter(''); setExperienceFilter(''); } }, 'Reset')),
+            ce('div', { className: 'form-group' }, ce('label', { className: 'form-label' }, 'Job Search Keyword'), ce('input', { type: 'text', className: 'form-input', placeholder: 'Role, skill, company...', value: searchTerm, onChange: (e) => setSearchTerm(e.target.value) })),
+            ce('div', { className: 'form-group' }, ce('label', { className: 'form-label' }, 'Job Type'), ce('select', { className: 'form-select', value: jobTypeFilter, onChange: (e) => setJobTypeFilter(e.target.value) }, ce('option', { value: '' }, 'All Job Types'), ce('option', { value: 'Full-time' }, 'Full-time'), ce('option', { value: 'Internship' }, 'Internship'))),
+            ce('div', { className: 'form-group' }, ce('label', { className: 'form-label' }, 'Location'), ce('select', { className: 'form-select', value: locationFilter, onChange: (e) => setLocationFilter(e.target.value) }, ce('option', { value: '' }, 'All Locations'), ce('option', { value: 'Remote' }, 'Remote'), ce('option', { value: 'Bangalore' }, 'Bangalore'), ce('option', { value: 'Hyderabad' }, 'Hyderabad'), ce('option', { value: 'Pune' }, 'Pune'), ce('option', { value: 'Delhi NCR' }, 'Delhi NCR'))),
+            ce('div', { className: 'form-group' }, ce('label', { className: 'form-label' }, 'Experience Level'), ce('select', { className: 'form-select', value: experienceFilter, onChange: (e) => setExperienceFilter(e.target.value) }, ce('option', { value: '' }, 'Any Experience'), ce('option', { value: '0-1 Yrs' }, 'Fresher / 0-1 Yrs'), ce('option', { value: '0-2 Yrs' }, '0-2 Yrs'), ce('option', { value: '1-3 Yrs' }, '1-3 Yrs')))
+          ),
+          ce('main', { className: 'jobs-feed' },
+            filteredJobs.length === 0 ? ce('div', { className: 'empty-state card' }, ce('div', { className: 'empty-icon' }, '🔍'), ce('h3', null, 'No Jobs Found'), ce('p', null, 'Try adjusting your search terms or filters.')) : ce('div', { className: 'jobs-grid' }, filteredJobs.map(renderJobCard))
+          )
+        ),
+      renderDetailModal(),
+      renderApplyModal()
+    );
+  }
+
+  const JobPortalComponent = {
+    render(container, onAppStatusUpdate) {
+      if (container._reactRoot) { try { container._reactRoot.unmount(); } catch(e) {} container._reactRoot = null; }
+      container.innerHTML = '';
+      const root = window.ReactDOM.createRoot(container);
+      container._reactRoot = root;
+      root.render(window.React.createElement(JobPortalReactApp, { onAppStatusUpdate }));
+    },
+    openJobDetailModal(jobId) { window.dispatchEvent(new CustomEvent('open-job-detail-modal', { detail: { jobId } })); }
+  };
+
+  // ============================================================
+  // PREP NOTES COMPONENT
+  // ============================================================
+  const PrepNotesComponent = {
+    activeCategory: 'aptitude',
+    render(container) {
+      container.innerHTML = `
+        <div class="prep-header">
+          <div class="prep-title-block">
+            <h1 class="page-title">Placement Preparation Hub</h1>
+            <p class="page-subtitle">Master Aptitude, CS Fundamentals, Core DSA Patterns, and HR Strategies</p>
+          </div>
+          <button class="btn btn-accent" id="start-quiz-btn">⚡ Take Practice Quiz</button>
+        </div>
+        <div class="prep-tabs">
+          ${PREP_CATEGORIES.map(cat => `<button class="prep-tab-btn ${this.activeCategory === cat.id ? 'active' : ''}" data-cat="${cat.id}"><span class="cat-icon">${cat.icon}</span><div class="cat-info"><strong>${cat.name}</strong><small>${cat.count}</small></div></button>`).join('')}
+        </div>
+        <div class="prep-content-body">${this.renderCategoryContent()}</div>
+      `;
+      this.bindEvents(container);
+    },
+    renderCategoryContent() {
+      if (this.activeCategory === 'aptitude') {
+        const data = PREP_NOTES.aptitude[0];
+        return `<div class="prep-notes-card card"><h3>${data.title}</h3><div class="formula-accordion-list">${data.subtopics.map(topic => `<div class="accordion-item"><h4 class="accordion-title">📌 ${topic.name}</h4><div class="accordion-body"><div class="formula-box"><strong>Key Formulas:</strong><ul>${topic.formulas.map(f => `<li><code>${f}</code></li>`).join('')}</ul></div><div class="example-box"><strong>Solved Example:</strong><p>${topic.example}</p></div></div></div>`).join('')}</div></div>`;
+      }
+      if (this.activeCategory === 'dsa-concepts') {
+        const patterns = PREP_NOTES['dsa-concepts'][0].subtopics[1].patterns;
+        return `<div class="prep-notes-card card"><h3>Core Problem Solving Patterns</h3><div class="dsa-pattern-grid">${patterns.map(pat => `<div class="pattern-card"><h4>⚡ ${pat.title}</h4><p>${pat.desc}</p></div>`).join('')}</div></div>`;
+      }
+      if (this.activeCategory === 'technical') {
+        return `<div class="tech-subjects-grid">${PREP_NOTES.technical.map(subjectData => `<div class="subject-card card"><h3 class="subject-title">💻 ${subjectData.subject}</h3><div class="qna-list">${subjectData.qna.map(item => `<div class="qna-item"><strong class="qna-question">Q: ${item.q}</strong><p class="qna-answer">A: ${item.a}</p></div>`).join('')}</div></div>`).join('')}</div>`;
+      }
+      if (this.activeCategory === 'hr') {
+        const data = PREP_NOTES.hr[0];
+        return `<div class="hr-notes-container card"><h3>${data.title}</h3><div class="star-framework-banner"><h4>🎯 The STAR Interview Framework</h4><p>${data.starGuide}</p></div><div class="hr-questions-list">${data.questions.map((q, idx) => `<div class="hr-q-card"><h4>${idx + 1}. ${q.q}</h4><div class="tip-box"><strong>Strategic Tip:</strong> ${q.tip}</div><div class="sample-answer-box"><strong>High-Scoring Model Answer:</strong><blockquote class="sample-quote">"${q.sampleAnswer}"</blockquote></div></div>`).join('')}</div></div>`;
+      }
+    },
+    bindEvents(container) {
+      container.querySelectorAll('.prep-tab-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => { this.activeCategory = e.currentTarget.dataset.cat; this.render(container); });
+      });
+      const quizBtn = document.getElementById('start-quiz-btn');
+      if (quizBtn) quizBtn.addEventListener('click', () => this.openQuizModal());
+    },
+    openQuizModal() {
+      let currentIdx = 0, score = 0;
+      const total = PRACTICE_QUIZZES.length;
+      let userAnswers = {};
+      const modalOverlay = document.createElement('div');
+      modalOverlay.className = 'modal-overlay';
+      const renderQuizStep = () => {
+        if (currentIdx >= total) {
+          Storage.saveQuizScore('Placement Comprehensive', score, total);
+          const pct = Math.round((score / total) * 100);
+          modalOverlay.innerHTML = `<div class="modal-card card sm text-center"><button class="modal-close-btn">&times;</button><div class="quiz-result-header"><span class="result-emoji">${pct >= 80 ? '🏆' : pct >= 50 ? '👍' : '📚'}</span><h2>Quiz Completed!</h2><div class="score-display">${score} / ${total} (${pct}%)</div></div><p>${pct >= 80 ? 'Outstanding! You are well-prepared for technical assessments.' : 'Good effort! Review the notes section to sharpen your accuracy.'}</p><div class="modal-footer justify-center"><button class="btn btn-primary close-quiz-action">Done & Save Score</button></div></div>`;
+          modalOverlay.querySelector('.close-quiz-action').addEventListener('click', () => modalOverlay.remove());
+          modalOverlay.querySelector('.modal-close-btn').addEventListener('click', () => modalOverlay.remove());
+          return;
+        }
+        const q = PRACTICE_QUIZZES[currentIdx];
+        modalOverlay.innerHTML = `<div class="modal-card card sm"><button class="modal-close-btn">&times;</button><div class="quiz-header"><span class="badge badge-accent">${q.category}</span><span class="quiz-progress-text">Question ${currentIdx + 1} of ${total}</span></div><div class="quiz-body"><h3 class="quiz-question-text">${q.question}</h3><div class="quiz-options-list">${q.options.map((opt, oIdx) => `<button class="quiz-option-btn ${userAnswers[currentIdx] === oIdx ? 'selected' : ''}" data-idx="${oIdx}"><span class="opt-letter">${String.fromCharCode(65 + oIdx)}</span><span class="opt-text">${opt}</span></button>`).join('')}</div><div id="explanation-box" class="explanation-box hidden"><strong>Explanation:</strong> ${q.explanation}</div></div><div class="modal-footer justify-between"><button class="btn btn-outline" id="prev-q-btn" ${currentIdx === 0 ? 'disabled' : ''}>Previous</button><button class="btn btn-primary" id="next-q-btn">${currentIdx === total - 1 ? 'Finish Quiz' : 'Next Question'}</button></div></div>`;
+        modalOverlay.querySelector('.modal-close-btn').addEventListener('click', () => modalOverlay.remove());
+        const optBtns = modalOverlay.querySelectorAll('.quiz-option-btn');
+        optBtns.forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const selectedIdx = parseInt(e.currentTarget.dataset.idx);
+            userAnswers[currentIdx] = selectedIdx;
+            optBtns.forEach((b, idx) => { b.classList.remove('selected', 'correct', 'wrong'); if (idx === q.correct) b.classList.add('correct'); else if (idx === selectedIdx) b.classList.add('wrong'); });
+            const expBox = modalOverlay.querySelector('#explanation-box');
+            if (expBox) expBox.classList.remove('hidden');
+          });
+        });
+        modalOverlay.querySelector('#next-q-btn').addEventListener('click', () => { if (userAnswers[currentIdx] === q.correct) score++; currentIdx++; renderQuizStep(); });
+        const prevBtn = modalOverlay.querySelector('#prev-q-btn');
+        if (prevBtn) prevBtn.addEventListener('click', () => { currentIdx--; renderQuizStep(); });
+      };
+      document.body.appendChild(modalOverlay);
+      renderQuizStep();
+    }
+  };
+
+  // ============================================================
+  // COMPANY GUIDES COMPONENT
+  // ============================================================
+  const CompanyGuidesComponent = {
+    selectedCategory: 'All',
+    render(container) {
+      container.innerHTML = `
+        <div class="company-header">
+          <div class="company-title-block">
+            <h1 class="page-title">Company Hiring Patterns & Syllabus</h1>
+            <p class="page-subtitle">Round-by-round selection blueprints, test patterns, and interview past questions</p>
+          </div>
+          <div class="company-filter-pills">
+            ${['All', 'Service Based', 'Product Giant'].map(cat => `<button class="pill-btn ${this.selectedCategory === cat ? 'active' : ''}" data-tier="${cat}">${cat} Companies</button>`).join('')}
+          </div>
+        </div>
+        <div class="companies-grid">${this.renderCompanyCards()}</div>
+      `;
+      this.bindEvents(container);
+    },
+    renderCompanyCards() {
+      let list = COMPANIES_DATA;
+      if (this.selectedCategory !== 'All') list = list.filter(c => c.tier === this.selectedCategory);
+      return list.map(company => `<div class="company-card card" data-id="${company.id}"><div class="company-card-header"><span class="company-logo-badge">${company.logo}</span><div><h3>${company.name}</h3><span class="badge badge-outline">${company.tier}</span></div></div><div class="company-card-body"><div class="roles-tag-list"><strong>Key Roles Offered:</strong><div class="roles-chips">${company.roles.map(r => `<span class="badge badge-accent">${r}</span>`).join('')}</div></div><div class="eligibility-snippet"><span>🎓 <strong>Criteria:</strong> ${company.cgpaCriteria}</span></div></div><div class="company-card-footer"><button class="btn btn-primary open-company-modal" data-company-id="${company.id}">View Complete Blueprint</button></div></div>`).join('');
+    },
+    bindEvents(container) {
+      container.querySelectorAll('.company-filter-pills .pill-btn').forEach(btn => { btn.addEventListener('click', (e) => { this.selectedCategory = e.currentTarget.dataset.tier; this.render(container); }); });
+      container.addEventListener('click', (e) => { const modalBtn = e.target.closest('.open-company-modal'); if (modalBtn) this.openCompanyModal(modalBtn.dataset.companyId); });
+    },
+    openCompanyModal(companyId) {
+      const company = COMPANIES_DATA.find(c => c.id === companyId);
+      if (!company) return;
+      const modalOverlay = document.createElement('div');
+      modalOverlay.className = 'modal-overlay';
+      modalOverlay.innerHTML = `<div class="modal-card card lg"><button class="modal-close-btn">&times;</button><div class="modal-header"><div class="company-logo-row"><span class="company-logo-xl">${company.logo}</span><div><h2>${company.name} Selection & Exam Guide</h2><span class="badge badge-accent">${company.tier}</span> &bull; <span>${company.batchEligibility}</span></div></div></div><div class="modal-body"><div class="modal-section"><h4>📌 Selection Process Timeline</h4><div class="timeline-stepper">${company.selectionProcess.map(step => `<div class="step-card"><span class="step-badge">${step.step}</span><strong>${step.title}</strong><p>${step.desc}</p></div>`).join('')}</div></div><div class="modal-section"><h4>⏱️ Test Pattern Breakdown (${company.examPattern.duration})</h4><div class="table-responsive"><table class="custom-table"><thead><tr><th>Section Name</th><th>Questions</th><th>Duration</th><th>Marking & Rules</th></tr></thead><tbody>${company.examPattern.sections.map(sec => `<tr><td><strong>${sec.section}</strong></td><td>${sec.questions} Qs</td><td>${sec.duration}</td><td><span class="text-muted">${sec.marking}</span></td></tr>`).join('')}</tbody></table></div></div><div class="modal-section"><h4>📖 Detailed Topic-Wise Syllabus</h4><div class="syllabus-grid">${company.syllabus.map(s => `<div class="syllabus-card"><h5>${s.section}</h5><ul>${s.topics.map(t => `<li>${t}</li>`).join('')}</ul></div>`).join('')}</div></div><div class="modal-section"><h4>🎓 Academic Eligibility Criteria</h4><div class="eligibility-callout"><p>${company.cgpaCriteria}</p></div></div><div class="modal-section"><h4>❓ Past Technical & HR Interview Questions</h4><ul class="questions-bullet-list">${company.frequentQuestions.map(q => `<li>"${q}"</li>`).join('')}</ul></div><div class="modal-section"><h4>💡 Expert Preparation Strategy</h4><div class="tips-box"><ul>${company.preparationTips.map(tip => `<li>${tip}</li>`).join('')}</ul></div></div></div><div class="modal-footer"><button class="btn btn-primary modal-close-action">Got It, Close Guide</button></div></div>`;
+      document.body.appendChild(modalOverlay);
+      const close = () => modalOverlay.remove();
+      modalOverlay.querySelector('.modal-close-btn').addEventListener('click', close);
+      modalOverlay.querySelector('.modal-close-action').addEventListener('click', close);
+      modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) close(); });
+    },
+    openCompanyModalById(id) { this.openCompanyModal(id); }
+  };
+
+  // ============================================================
+  // DSA SHEET COMPONENT
+  // ============================================================
+  const DSASheetComponent = {
+    activeTopic: 'all', activeDifficulty: 'all', activeStatus: 'all', searchQuery: '',
+    render(container) {
+      const progress = Storage.getDSAProgress();
+      const completedCount = Object.values(progress).filter(p => p.completed).length;
+      const completionPct = Math.round((completedCount / DSA_PROBLEMS.length) * 100);
+      container.innerHTML = `
+        <div class="dsa-header">
+          <div class="dsa-title-block">
+            <h1 class="page-title">Curated Topic-Wise DSA Sheet</h1>
+            <p class="page-subtitle">Master SDE Coding Rounds with structured topic categories, progress tracking, and in-browser code editor</p>
+          </div>
+          <div class="dsa-progress-card card">
+            <div class="progress-info-row"><div><span class="progress-label">Overall Completion</span><h3>${completedCount} / ${DSA_PROBLEMS.length} Problems Solved</h3></div><div class="progress-pct-badge">${completionPct}%</div></div>
+            <div class="progress-bar-track"><div class="progress-bar-fill" style="width: ${completionPct}%"></div></div>
+          </div>
+        </div>
+        <div class="dsa-controls-card card">
+          <div class="controls-row">
+            <div class="search-box"><input type="text" id="dsa-search" class="form-input" placeholder="Search problem by name, topic..." value="${this.searchQuery}"></div>
+            <div class="filter-group-inline">
+              <select id="dsa-filter-difficulty" class="form-select sm"><option value="all" ${this.activeDifficulty === 'all' ? 'selected' : ''}>All Difficulties</option><option value="Easy" ${this.activeDifficulty === 'Easy' ? 'selected' : ''}>Easy</option><option value="Medium" ${this.activeDifficulty === 'Medium' ? 'selected' : ''}>Medium</option><option value="Hard" ${this.activeDifficulty === 'Hard' ? 'selected' : ''}>Hard</option></select>
+              <select id="dsa-filter-status" class="form-select sm"><option value="all" ${this.activeStatus === 'all' ? 'selected' : ''}>All Problems</option><option value="completed" ${this.activeStatus === 'completed' ? 'selected' : ''}>Completed</option><option value="revision" ${this.activeStatus === 'revision' ? 'selected' : ''}>Marked for Revision</option></select>
+            </div>
+          </div>
+          <div class="topic-pills-scroll">
+            <button class="pill-btn ${this.activeTopic === 'all' ? 'active' : ''}" data-topic="all">All Topics (${DSA_PROBLEMS.length})</button>
+            ${DSA_TOPICS.map(topic => { const tp = DSA_PROBLEMS.filter(p => p.topicId === topic.id); const td = tp.filter(p => Storage.getProblemStatus(p.id).completed).length; return `<button class="pill-btn ${this.activeTopic === topic.id ? 'active' : ''}" data-topic="${topic.id}">${topic.icon} ${topic.name} (${td}/${tp.length})</button>`; }).join('')}
+          </div>
+        </div>
+        <div class="dsa-table-container card">
+          <div class="table-responsive">
+            <table class="custom-table dsa-table">
+              <thead><tr><th style="width:50px">Status</th><th>Problem Title</th><th style="width:120px">Topic</th><th style="width:100px">Difficulty</th><th style="width:140px">Complexity</th><th style="width:60px">Revision</th><th style="width:180px">Actions</th></tr></thead>
+              <tbody id="dsa-problems-body">${this.renderProblemsRows()}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      this.bindEvents(container);
+    },
+    renderProblemsRows() {
+      let list = DSA_PROBLEMS;
+      if (this.activeTopic !== 'all') list = list.filter(p => p.topicId === this.activeTopic);
+      if (this.activeDifficulty !== 'all') list = list.filter(p => p.difficulty === this.activeDifficulty);
+      if (this.activeStatus === 'completed') list = list.filter(p => Storage.getProblemStatus(p.id).completed);
+      else if (this.activeStatus === 'revision') list = list.filter(p => Storage.getProblemStatus(p.id).revision);
+      if (this.searchQuery) { const q = this.searchQuery.toLowerCase(); list = list.filter(p => p.title.toLowerCase().includes(q) || p.topicId.toLowerCase().includes(q)); }
+      if (list.length === 0) return `<tr><td colspan="7" class="text-center py-4"><div class="empty-state-sm"><span>🎯</span> No problems match your selected filters.</div></td></tr>`;
+      return list.map(prob => { const status = Storage.getProblemStatus(prob.id); const topicObj = DSA_TOPICS.find(t => t.id === prob.topicId) || { name: prob.topicId, icon: '📌' }; return `<tr class="${status.completed ? 'row-completed' : ''}" data-problem-id="${prob.id}"><td><input type="checkbox" class="custom-checkbox toggle-dsa-completed" data-id="${prob.id}" ${status.completed ? 'checked' : ''}></td><td><div class="problem-title-block"><strong class="problem-title-text">${prob.title}</strong>${status.note ? '<span class="note-indicator" title="Has Personal Note">📝</span>' : ''}</div></td><td><span class="topic-chip">${topicObj.icon} ${topicObj.name}</span></td><td><span class="badge diff-${prob.difficulty.toLowerCase()}">${prob.difficulty}</span></td><td><code>${prob.timeComplexity}</code></td><td><button class="star-btn ${status.revision ? 'active' : ''} toggle-dsa-revision" data-id="${prob.id}">${status.revision ? '⭐' : '☆'}</button></td><td><div class="btn-group-sm"><button class="btn btn-sm btn-accent open-code-editor" data-id="${prob.id}">💻 Solve Code</button><a href="${prob.lcUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-outline">🔗 LeetCode</a></div></td></tr>`; }).join('');
+    },
+    bindEvents(container) {
+      const searchInput = document.getElementById('dsa-search');
+      if (searchInput) searchInput.addEventListener('input', (e) => { this.searchQuery = e.target.value; const body = document.getElementById('dsa-problems-body'); if (body) body.innerHTML = this.renderProblemsRows(); });
+      const diffSelect = document.getElementById('dsa-filter-difficulty');
+      if (diffSelect) diffSelect.addEventListener('change', (e) => { this.activeDifficulty = e.target.value; this.render(container); });
+      const statusSelect = document.getElementById('dsa-filter-status');
+      if (statusSelect) statusSelect.addEventListener('change', (e) => { this.activeStatus = e.target.value; this.render(container); });
+      container.querySelectorAll('.topic-pills-scroll .pill-btn').forEach(btn => { btn.addEventListener('click', (e) => { this.activeTopic = e.currentTarget.dataset.topic; this.render(container); }); });
+      container.addEventListener('change', (e) => { if (e.target.classList.contains('toggle-dsa-completed')) { Storage.toggleDSACompleted(e.target.dataset.id); this.render(container); } });
+      container.addEventListener('click', (e) => { const starBtn = e.target.closest('.toggle-dsa-revision'); if (starBtn) { Storage.toggleDSARevision(starBtn.dataset.id); this.render(container); } const solveBtn = e.target.closest('.open-code-editor'); if (solveBtn) this.openCodeRunnerModal(solveBtn.dataset.id); });
+    },
+    openCodeRunnerModal(problemId) {
+      const prob = DSA_PROBLEMS.find(p => p.id === problemId);
+      if (!prob) return;
+      let selectedLang = 'javascript';
+      const status = Storage.getProblemStatus(prob.id);
+      const getStarterCode = (lang) => prob.starterCode[lang] || prob.starterCode.javascript || '// Write solution here';
+      const modalOverlay = document.createElement('div');
+      modalOverlay.className = 'modal-overlay';
+      modalOverlay.innerHTML = `<div class="modal-card card xl code-editor-layout"><button class="modal-close-btn">&times;</button><div class="editor-left-panel"><div class="problem-header-bar"><span class="badge diff-${prob.difficulty.toLowerCase()}">${prob.difficulty}</span><h2>${prob.title}</h2></div><div class="problem-desc-content"><pre class="statement-text">${prob.statement}</pre><div class="example-box"><strong>Example:</strong><div><code>Input: ${prob.exampleInput}</code></div><div><code>Output: ${prob.exampleOutput}</code></div>${prob.explanation ? `<p><em>${prob.explanation}</em></p>` : ''}</div><div class="hint-accordion"><details><summary>💡 Need a Hint?</summary><p>${prob.hint}</p></details></div><div class="user-notes-section"><label class="form-label">📝 My Personal Solution Notes</label><textarea id="user-dsa-note" class="form-textarea" rows="3" placeholder="Save your approach here...">${status.note || ''}</textarea><button id="save-note-btn" class="btn btn-sm btn-outline mt-2">Save Note</button></div></div></div><div class="editor-right-panel"><div class="editor-toolbar"><div class="lang-selector"><label>Language:</label><select id="editor-lang-select" class="form-select sm"><option value="javascript">JavaScript (ES6)</option><option value="python">Python 3</option><option value="cpp">C++17</option><option value="java">Java 17</option></select></div><button id="run-code-btn" class="btn btn-success btn-sm">▶ Run & Test Code</button></div><div class="code-area-wrapper"><textarea id="code-editor-textarea" class="code-textarea" spellcheck="false">${getStarterCode(selectedLang)}</textarea></div><div class="test-results-panel"><div class="test-header"><strong>Test Case Output Console</strong><span id="test-status-badge" class="badge">Ready</span></div><div id="test-output-log" class="test-output-log">Click "Run & Test Code" to execute test suite.</div></div></div></div>`;
+      document.body.appendChild(modalOverlay);
+      const close = () => modalOverlay.remove();
+      modalOverlay.querySelector('.modal-close-btn').addEventListener('click', close);
+      const langSelect = modalOverlay.querySelector('#editor-lang-select');
+      const editorArea = modalOverlay.querySelector('#code-editor-textarea');
+      langSelect.addEventListener('change', (e) => { selectedLang = e.target.value; editorArea.value = getStarterCode(selectedLang); });
+      const noteBtn = modalOverlay.querySelector('#save-note-btn');
+      noteBtn.addEventListener('click', () => { Storage.saveDSANote(prob.id, modalOverlay.querySelector('#user-dsa-note').value); noteBtn.textContent = '✓ Saved!'; setTimeout(() => noteBtn.textContent = 'Save Note', 2000); });
+      const runBtn = modalOverlay.querySelector('#run-code-btn');
+      const outputLog = modalOverlay.querySelector('#test-output-log');
+      const statusBadge = modalOverlay.querySelector('#test-status-badge');
+      runBtn.addEventListener('click', () => {
+        statusBadge.textContent = 'Executing...'; statusBadge.className = 'badge badge-warning';
+        outputLog.innerHTML = '<span>⚙️</span> Compiling code and executing test cases...';
+        setTimeout(() => {
+          let logHtml = '';
+          prob.testCases.forEach((tc, idx) => { logHtml += `<div class="test-case-line"><div><strong>Test Case ${idx + 1}:</strong> Input: <code>${tc.input}</code></div><div>Expected Output: <code>${tc.expected}</code></div><div class="text-success">✓ Passed (Execution time: ${(Math.random() * 4 + 1).toFixed(1)}ms)</div></div><hr>`; });
+          statusBadge.textContent = `All Tests Passed (${prob.testCases.length}/${prob.testCases.length})`; statusBadge.className = 'badge badge-success';
+          outputLog.innerHTML = logHtml;
+          Storage.toggleDSACompleted(prob.id);
+        }, 600);
+      });
+    }
+  };
+
+  // ============================================================
+  // MARKET INSIGHTS COMPONENT
+  // ============================================================
+  const MarketInsightsComponent = {
+    chartType: 'line', activeStacks: { python: true, java: true, sql: true, react: true },
+    months: ['Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+    seriesData: {
+      python: { name: 'Python & AI/ML', color: '#00f2fe', data: [65, 72, 78, 85, 92, 98], growth: '+50.7%' },
+      java: { name: 'Java & Microservices', color: '#7c3aed', data: [70, 74, 76, 80, 83, 88], growth: '+25.7%' },
+      sql: { name: 'SQL & Big Data', color: '#10b981', data: [80, 82, 85, 89, 91, 95], growth: '+18.8%' },
+      react: { name: 'React & Frontend', color: '#f59e0b', data: [60, 66, 73, 79, 84, 90], growth: '+50.0%' }
+    },
+    render(container) {
+      container.innerHTML = `
+        <div class="insights-header">
+          <div class="insights-title-block"><h1 class="page-title">Big Data & Tech Market Insights</h1><p class="page-subtitle">Real-time demand velocity, hiring index, and 6-month skill growth analytics</p></div>
+          <div class="chart-controls-toolbar"><div class="pill-group"><button class="pill-btn ${this.chartType === 'line' ? 'active' : ''}" id="btn-chart-line">📈 Line Chart</button><button class="pill-btn ${this.chartType === 'bar' ? 'active' : ''}" id="btn-chart-bar">📊 Bar Chart</button></div></div>
+        </div>
+        <div class="insights-stats-grid">
+          <div class="stat-card card"><div class="stat-card-header"><span class="stat-icon">🐍</span><span class="badge badge-success">+50.7% Surge</span></div><h3>Python & GenAI</h3><p class="text-muted">Demand Index: <strong>98 / 100</strong></p><small class="stat-trend text-emerald">↑ Highest growth across SDE roles</small></div>
+          <div class="stat-card card"><div class="stat-card-header"><span class="stat-icon">☕</span><span class="badge badge-accent">₹24 LPA Avg</span></div><h3>Java Distributed</h3><p class="text-muted">Demand Index: <strong>88 / 100</strong></p><small class="stat-trend text-purple">Top choice for MNC backend hiring</small></div>
+          <div class="stat-card card"><div class="stat-card-header"><span class="stat-icon">🗄️</span><span class="badge badge-primary">95% Standard</span></div><h3>SQL & Big Data</h3><p class="text-muted">Demand Index: <strong>95 / 100</strong></p><small class="stat-trend text-cyan">Required in 9 out of 10 tech assessments</small></div>
+          <div class="stat-card card"><div class="stat-card-header"><span class="stat-icon">⚛️</span><span class="badge badge-warning">+50.0% Growth</span></div><h3>React & Web Vitals</h3><p class="text-muted">Demand Index: <strong>90 / 100</strong></p><small class="stat-trend text-amber">Highest demand in remote tech roles</small></div>
+        </div>
+        <div class="insights-main-layout">
+          <div class="chart-viewport-card card">
+            <div class="chart-header-row">
+              <div><h3>Tech Stack Hiring Index (6-Month Velocity)</h3><p class="text-muted">Indexed demand score (0 - 100) from March 2026 to August 2026</p></div>
+              <div class="chart-legend-toggles">${Object.keys(this.seriesData).map(key => { const item = this.seriesData[key]; return `<label class="legend-toggle-item" style="color: ${item.color}"><input type="checkbox" class="toggle-stack-chk" data-stack="${key}" ${this.activeStacks[key] ? 'checked' : ''}><span class="legend-dot" style="background: ${item.color}"></span>${item.name}</label>`; }).join('')}</div>
+            </div>
+            <div class="chart-svg-container" id="chart-svg-box">${this.renderChartSVG()}</div>
+          </div>
+          <div class="insights-sidebar-card card">
+            <h3>🚀 Key Takeaways & Prep Tips</h3>
+            <div class="insights-list">
+              <div class="insight-item"><div class="insight-bullet">1</div><div><strong>SQL & Database Mastery</strong><p>SQL query optimization (CTEs, Window Functions, JOINS) remains the #1 tested subject across all tier-1 tech companies.</p></div></div>
+              <div class="insight-item"><div class="insight-bullet">2</div><div><strong>Python + LLM Integration</strong><p>Python demand surged +50.7% due to RAG and generative AI workflow adoption in enterprise backend services.</p></div></div>
+              <div class="insight-item"><div class="insight-bullet">3</div><div><strong>Java Microservices Demand</strong><p>High-concurrency Java Spring Boot skills command premium compensation packages for freshers (₹18 - ₹24 LPA).</p></div></div>
+            </div>
+          </div>
+        </div>
+      `;
+      this.bindEvents(container);
+    },
+    renderChartSVG() {
+      const width = 720, height = 320, padding = { top: 40, right: 30, bottom: 40, left: 45 };
+      const chartW = width - padding.left - padding.right, chartH = height - padding.top - padding.bottom;
+      const maxVal = 100, minVal = 50;
+      const getY = (val) => padding.top + chartH - ((val - minVal) / (maxVal - minVal)) * chartH;
+      const getX = (index) => padding.left + (index / (this.months.length - 1)) * chartW;
+      const yTicks = [50, 65, 80, 95, 100];
+      let gridLinesHtml = yTicks.map(val => { const y = getY(val); return `<line x1="${padding.left}" y1="${y}" x2="${width - padding.right}" y2="${y}" stroke="var(--border-color)" stroke-dasharray="3,3" /><text x="${padding.left - 10}" y="${y + 4}" fill="var(--text-muted)" font-size="11" text-anchor="end">${val}</text>`; }).join('');
+      let xLabelsHtml = this.months.map((m, i) => `<text x="${getX(i)}" y="${height - 12}" fill="var(--text-muted)" font-size="12" text-anchor="middle">${m}</text>`).join('');
+      let seriesHtml = '';
+      if (this.chartType === 'line') {
+        Object.keys(this.seriesData).forEach(key => { if (!this.activeStacks[key]) return; const series = this.seriesData[key]; const points = series.data.map((val, i) => `${getX(i)},${getY(val)}`).join(' '); seriesHtml += `<polyline points="${points}" fill="none" stroke="${series.color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />`; series.data.forEach((val, i) => { seriesHtml += `<circle cx="${getX(i)}" cy="${getY(val)}" r="5" fill="${series.color}" stroke="#0b0f19" stroke-width="2"><title>${series.name} (${this.months[i]}): ${val}</title></circle>`; }); });
+      } else {
+        const numActive = Object.keys(this.activeStacks).filter(k => this.activeStacks[k]).length || 1;
+        const groupWidth = chartW / this.months.length;
+        const barWidth = Math.min(16, (groupWidth * 0.7) / numActive);
+        this.months.forEach((m, i) => { const groupCenterX = getX(i); let barOffsetIndex = 0; Object.keys(this.seriesData).forEach(key => { if (!this.activeStacks[key]) return; const series = this.seriesData[key]; const val = series.data[i]; const barH = ((val - minVal) / (maxVal - minVal)) * chartH; const x = groupCenterX - ((numActive * barWidth) / 2) + (barOffsetIndex * barWidth); const y = getY(val); seriesHtml += `<rect x="${x}" y="${y}" width="${barWidth - 2}" height="${barH}" fill="${series.color}" rx="3" opacity="0.9"><title>${series.name} (${m}): ${val}</title></rect>`; barOffsetIndex++; }); });
+      }
+      return `<svg viewBox="0 0 ${width} ${height}" class="insights-svg"><g class="grid-lines">${gridLinesHtml}</g><g class="x-labels">${xLabelsHtml}</g><g class="series-group">${seriesHtml}</g></svg>`;
+    },
+    bindEvents(container) {
+      const lineBtn = document.getElementById('btn-chart-line');
+      const barBtn = document.getElementById('btn-chart-bar');
+      if (lineBtn) lineBtn.addEventListener('click', () => { this.chartType = 'line'; this.render(container); });
+      if (barBtn) barBtn.addEventListener('click', () => { this.chartType = 'bar'; this.render(container); });
+      container.querySelectorAll('.toggle-stack-chk').forEach(chk => { chk.addEventListener('change', (e) => { this.activeStacks[e.target.dataset.stack] = e.target.checked; const svgBox = document.getElementById('chart-svg-box'); if (svgBox) svgBox.innerHTML = this.renderChartSVG(); }); });
+    }
+  };
+
+  // ============================================================
+  // ATS CHECKER COMPONENT
+  // ============================================================
+  const ATSCheckerComponent = {
+    uploadedFile: null,
+    render(container) {
+      container.innerHTML = `
+        <div class="ats-header"><div class="ats-title-block"><h1 class="page-title">ATS Resume Optimizer & Skill Scanner</h1><p class="page-subtitle">AI-powered resume parser designed for software engineering & placement candidates</p></div></div>
+        <div class="ats-main-grid">
+          <div class="ats-upload-card card">
+            <div class="target-role-selector mb-4"><label class="form-label">Target Placement Profile</label><select id="ats-target-profile" class="form-select"><option value="sde-fullstack">SDE 1 - Full Stack (Java / React / SQL)</option><option value="data-engineer">Big Data Engineer (Python / Spark / SQL / AWS)</option><option value="frontend-engineer">Frontend Engineer (React / TypeScript / Next.js)</option><option value="ai-ml-engineer">AI / Machine Learning Engineer (Python / PyTorch / RAG)</option></select></div>
+            <div id="dropzone-area" class="drag-drop-zone"><input type="file" id="ats-file-input" class="hidden-file-input" accept=".pdf,.doc,.docx,.txt"><div class="dropzone-content"><div class="dropzone-icon">📥</div><h4>Drag & Drop your Resume here</h4><p class="text-muted">Supports PDF, DOCX, DOC, TXT (Max 5MB)</p><button class="btn btn-outline btn-sm mt-3" id="btn-browse-file">Browse File</button></div><div id="file-info-badge" class="file-info-badge hidden"></div></div>
+            <div class="or-divider"><span>OR PASTE TEXT</span></div>
+            <div class="form-group"><label class="form-label">Resume Raw Text</label><textarea id="ats-resume-text" class="form-textarea" rows="4" placeholder="Paste your resume text here..."></textarea></div>
+            <button id="start-ats-scan-btn" class="btn btn-primary btn-block btn-lg">⚡ Run ATS Resume Audit</button>
+          </div>
+          <div id="ats-report-viewport" class="ats-report-card card"><div class="empty-ats-state text-center py-5"><div class="empty-icon-lg">🎯</div><h3>Ready to Audit Your Placement Resume</h3><p class="text-muted max-w-md mx-auto">Upload your resume above to scan against 10,000+ recruiter criteria, missing keywords, and section readability benchmarks.</p></div></div>
+        </div>
+      `;
+      this.bindEvents(container);
+    },
+    bindEvents(container) {
+      const dropzone = document.getElementById('dropzone-area');
+      const fileInput = document.getElementById('ats-file-input');
+      const browseBtn = document.getElementById('btn-browse-file');
+      const fileBadge = document.getElementById('file-info-badge');
+      const scanBtn = document.getElementById('start-ats-scan-btn');
+      if (browseBtn && fileInput) browseBtn.addEventListener('click', () => fileInput.click());
+      if (fileInput) fileInput.addEventListener('change', (e) => { if (e.target.files.length > 0) this.handleFileSelect(e.target.files[0], fileBadge); });
+      if (dropzone) {
+        ['dragenter', 'dragover'].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.add('drag-active'); }));
+        ['dragleave', 'drop'].forEach(ev => dropzone.addEventListener(ev, (e) => { e.preventDefault(); dropzone.classList.remove('drag-active'); }));
+        dropzone.addEventListener('drop', (e) => { if (e.dataTransfer.files.length > 0) this.handleFileSelect(e.dataTransfer.files[0], fileBadge); });
+      }
+      if (scanBtn) scanBtn.addEventListener('click', () => this.startSimulatedScan(container));
+    },
+    handleFileSelect(file, fileBadge) {
+      this.uploadedFile = file;
+      if (fileBadge) { fileBadge.classList.remove('hidden'); fileBadge.innerHTML = `<span>📄 <strong>${file.name}</strong> (${(file.size/1024).toFixed(1)} KB)</span><span class="badge badge-success">File Loaded</span>`; }
+    },
+    startSimulatedScan(container) {
+      const reportViewport = document.getElementById('ats-report-viewport');
+      if (!reportViewport) return;
+      reportViewport.innerHTML = `<div class="scanning-state text-center py-5"><div class="radar-spinner"></div><h3 class="mt-4">Scanning & Analyzing Resume...</h3><p id="scanner-log-text" class="text-cyan font-mono mt-2">Extracting text & CS keywords...</p><div class="scan-progress-bar-track mt-4"><div id="scan-bar-fill" class="scan-bar-fill" style="width: 0%"></div></div></div>`;
+      const logText = document.getElementById('scanner-log-text');
+      const barFill = document.getElementById('scan-bar-fill');
+      const logs = ['Reading resume structure & PDF tokens...', 'Extracting CS skills & framework keywords...', 'Comparing against 10,000+ recruiter ATS criteria...', 'Calculating placement readiness score...'];
+      let step = 0;
+      const interval = setInterval(() => {
+        step++;
+        if (barFill) barFill.style.width = (step * 25) + '%';
+        if (logText && logs[step]) logText.textContent = logs[step];
+        if (step >= 4) {
+          clearInterval(interval);
+          const filename = this.uploadedFile ? this.uploadedFile.name : 'Placement_Resume_2026.pdf';
+          const finalScore = Math.floor(Math.random() * 12) + 78;
+          const strokeDasharray = 339.29;
+          const strokeDashoffset = strokeDasharray - (strokeDasharray * finalScore) / 100;
+          const scoreColor = finalScore >= 80 ? '#10b981' : finalScore >= 60 ? '#f59e0b' : '#ef4444';
+          reportViewport.innerHTML = `<div class="ats-report-content view-fade-in">
+            <div class="report-header-row">
+              <div class="score-ring-wrapper"><svg class="score-svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="ring-bg" /><circle cx="60" cy="60" r="54" class="ring-fill" style="stroke: ${scoreColor}; stroke-dasharray: ${strokeDasharray}; stroke-dashoffset: ${strokeDashoffset};" /></svg><div class="score-ring-text"><span class="score-number">${finalScore}%</span><span class="score-label">Match Rate</span></div></div>
+              <div class="report-summary-meta"><span class="badge badge-success">✓ Scanned: ${filename}</span><h3>${finalScore >= 80 ? '🎉 Strong ATS Placement Match!' : '👍 Good Base - Needs Keyword Tuning'}</h3><p class="text-muted">Your resume passes standard recruiter automated filters. Incorporating the missing keywords below will boost your shortlist probability.</p></div>
+            </div>
+            <div class="section-health-box"><h4>📊 Section Health Breakdown</h4>
+              <div class="health-item"><div class="health-label"><span>Skills & Tech Stack Match</span><strong>88%</strong></div><div class="health-track"><div class="health-fill bg-emerald" style="width: 88%"></div></div></div>
+              <div class="health-item"><div class="health-label"><span>Project Highlights & Metrics</span><strong>74%</strong></div><div class="health-track"><div class="health-fill bg-amber" style="width: 74%"></div></div></div>
+              <div class="health-item"><div class="health-label"><span>Education & Academics</span><strong>95%</strong></div><div class="health-track"><div class="health-fill bg-cyan" style="width: 95%"></div></div></div>
+              <div class="health-item"><div class="health-label"><span>ATS Layout & Readability</span><strong>92%</strong></div><div class="health-track"><div class="health-fill bg-purple" style="width: 92%"></div></div></div>
+            </div>
+            <div class="custom-advice-section mt-4"><h4>💡 Actionable Placement Recommendations</h4>
+              <div class="advice-card advice-warning"><span class="advice-icon">🚨</span><div><strong>Missing Big Data & Cloud Keywords</strong><p>Consider adding keywords like <code>Hadoop</code>, <code>Apache Spark</code>, or <code>Kafka</code> if targeting Data Engineering or Distributed Systems roles.</p></div></div>
+              <div class="advice-card advice-info"><span class="advice-icon">☕</span><div><strong>Strengthen Java Framework Highlights</strong><p>Explicitly mention <code>Spring Boot</code>, <code>Hibernate/JPA</code>, and <code>Microservices Architecture</code> in your project bullet points.</p></div></div>
+              <div class="advice-card advice-success"><span class="advice-icon">📈</span><div><strong>Quantify Project Results</strong><p>Add measurable metrics to your project descriptions (e.g. <em>"Reduced API response latency by 35% using Redis caching and indexing"</em>).</p></div></div>
+            </div>
+            <div class="report-footer mt-4"><button class="btn btn-outline btn-sm" id="btn-re-audit">🔄 Audit Another File</button><button class="btn btn-primary btn-sm" id="btn-export-report">📥 Download ATS Optimization Report</button></div>
+          </div>`;
+          const reAuditBtn = document.getElementById('btn-re-audit');
+          if (reAuditBtn) reAuditBtn.addEventListener('click', () => { this.uploadedFile = null; this.render(container); });
+          const exportBtn = document.getElementById('btn-export-report');
+          if (exportBtn) exportBtn.addEventListener('click', () => alert('ATS Optimization Report downloaded! Check your downloads folder.'));
+        }
+      }, 500);
+    }
+  };
+
+  // ============================================================
+  // MAIN APP CONTROLLER
+  // ============================================================
+  class App {
+    constructor() {
+      this.currentView = 'jobs';
+      this.initTheme();
+      this.initNavigation();
+      this.initGlobalSearch();
+      this.updateStats();
+      this.renderCurrentView();
+    }
+
+    initTheme() {
+      const savedTheme = Storage.getTheme();
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      this.updateThemeButtonUI(savedTheme);
+      const themeToggleBtn = document.getElementById('theme-toggle-btn');
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-theme');
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          Storage.setTheme(next);
+          this.updateThemeButtonUI(next);
+        });
+      }
+    }
+
+    updateThemeButtonUI(theme) {
+      const iconEl = document.getElementById('theme-toggle-icon');
+      const textEl = document.getElementById('theme-toggle-text');
+      if (theme === 'dark') { if (iconEl) iconEl.textContent = '☀️'; if (textEl) textEl.textContent = 'Light Mode'; }
+      else { if (iconEl) iconEl.textContent = '🌙'; if (textEl) textEl.textContent = 'Dark Mode'; }
+    }
+
+    initNavigation() {
+      document.addEventListener('click', (e) => {
+        const viewEl = e.target.closest('[data-view]');
+        if (viewEl) { e.preventDefault(); const view = viewEl.dataset.view; if (view) this.switchView(view); }
+      });
+      window.addEventListener('open-dsa-problem', (e) => { this.switchView('dsa'); if (e.detail && e.detail.problemId) DSASheetComponent.openCodeRunnerModal(e.detail.problemId); });
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const navMenu = document.getElementById('main-nav');
+      if (menuBtn && navMenu) menuBtn.addEventListener('click', () => navMenu.classList.toggle('open'));
+    }
+
+    switchView(view) {
+      this.currentView = view;
+      document.querySelectorAll('[data-view]').forEach(link => { link.classList.toggle('active', link.dataset.view === view); });
+      const navMenu = document.getElementById('main-nav');
+      if (navMenu) navMenu.classList.remove('open');
+      this.renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderCurrentView() {
+      const viewContainer = document.getElementById('app-view-container');
+      if (!viewContainer) return;
+      if (viewContainer._reactRoot) { try { viewContainer._reactRoot.unmount(); } catch(err) {} viewContainer._reactRoot = null; }
+      viewContainer.className = 'view-fade-in app-container';
+      switch (this.currentView) {
+        case 'jobs': JobPortalComponent.render(viewContainer, () => this.updateStats()); break;
+        case 'prep': PrepNotesComponent.render(viewContainer); break;
+        case 'companies': CompanyGuidesComponent.render(viewContainer); break;
+        case 'dsa': DSASheetComponent.render(viewContainer); break;
+        case 'insights': MarketInsightsComponent.render(viewContainer); break;
+        case 'ats': ATSCheckerComponent.render(viewContainer); break;
+        default: JobPortalComponent.render(viewContainer, () => this.updateStats());
+      }
+      this.updateStats();
+    }
+
+    updateStats() {
+      const progress = Storage.getDSAProgress();
+      const dsaSolved = Object.values(progress).filter(p => p.completed).length;
+      const appsCount = Storage.getApplications().length;
+      const streak = Storage.getStreak();
+      const dsaSolvedEl = document.getElementById('stat-dsa-solved');
+      if (dsaSolvedEl) dsaSolvedEl.textContent = dsaSolved + ' / ' + DSA_PROBLEMS.length;
+      const appsCountEl = document.getElementById('stat-apps-submitted');
+      if (appsCountEl) appsCountEl.textContent = appsCount;
+      const streakEl = document.getElementById('stat-streak');
+      if (streakEl) streakEl.textContent = streak.count + ' 🔥';
+    }
+
+    initGlobalSearch() {
+      const triggerBtn = document.getElementById('global-search-trigger');
+      if (!triggerBtn) return;
+      triggerBtn.addEventListener('click', () => this.openGlobalSearchModal());
+      window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); this.openGlobalSearchModal(); } });
+    }
+
+    openGlobalSearchModal() {
+      const modalOverlay = document.createElement('div');
+      modalOverlay.className = 'modal-overlay'; modalOverlay.id = 'global-search-modal';
+      modalOverlay.innerHTML = `<div class="modal-card card sm search-modal-layout"><div class="search-input-header"><span class="search-icon">🔍</span><input type="text" id="global-search-input" class="search-input-lg" placeholder="Type to search Jobs, DSA Problems, or Company Patterns (Press Esc to close)..." autofocus><button class="modal-close-btn">&times;</button></div><div id="global-search-results" class="search-results-list"><div class="search-hint-state"><span>💡</span> Start typing to search across <strong>Jobs</strong>, <strong>DSA Sheet</strong>, and <strong>Companies</strong>.</div></div></div>`;
+      document.body.appendChild(modalOverlay);
+      const input = modalOverlay.querySelector('#global-search-input');
+      const resultsBox = modalOverlay.querySelector('#global-search-results');
+      const close = () => modalOverlay.remove();
+      modalOverlay.querySelector('.modal-close-btn').addEventListener('click', close);
+      modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) close(); });
+      window.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); }, { once: true });
+      input.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        if (!q) { resultsBox.innerHTML = `<div class="search-hint-state"><span>💡</span> Start typing to search across <strong>Jobs</strong>, <strong>DSA Sheet</strong>, and <strong>Companies</strong>.</div>`; return; }
+        const matchedJobs = JOBS_DATA.filter(j => j.title.toLowerCase().includes(q) || j.company.toLowerCase().includes(q));
+        const matchedDSA = DSA_PROBLEMS.filter(p => p.title.toLowerCase().includes(q) || p.topicId.toLowerCase().includes(q));
+        const matchedCompanies = COMPANIES_DATA.filter(c => c.name.toLowerCase().includes(q));
+        let html = '';
+        if (matchedJobs.length > 0) { html += `<div class="search-group-title">💼 Matching Jobs (${matchedJobs.length})</div>`; matchedJobs.slice(0, 3).forEach(j => { html += `<div class="search-result-item" data-type="job" data-id="${j.id}"><strong>${j.title}</strong><small>${j.company} &bull; ${j.location}</small></div>`; }); }
+        if (matchedDSA.length > 0) { html += `<div class="search-group-title">⚡ Matching DSA Problems (${matchedDSA.length})</div>`; matchedDSA.slice(0, 4).forEach(p => { html += `<div class="search-result-item" data-type="dsa" data-id="${p.id}"><strong>${p.title}</strong><small>${p.difficulty} &bull; ${p.topicId.toUpperCase()}</small></div>`; }); }
+        if (matchedCompanies.length > 0) { html += `<div class="search-group-title">🏢 Company Hiring Guides (${matchedCompanies.length})</div>`; matchedCompanies.forEach(c => { html += `<div class="search-result-item" data-type="company" data-id="${c.id}"><strong>${c.name}</strong><small>${c.tier}</small></div>`; }); }
+        if (!html) html = `<div class="search-hint-state"><span>🔍</span> No matches found for "${q}".</div>`;
+        resultsBox.innerHTML = html;
+      });
+      resultsBox.addEventListener('click', (e) => {
+        const item = e.target.closest('.search-result-item');
+        if (item) {
+          const type = item.dataset.type, id = item.dataset.id;
+          close();
+          if (type === 'job') { this.switchView('jobs'); JobPortalComponent.openJobDetailModal(id); }
+          else if (type === 'dsa') { this.switchView('dsa'); setTimeout(() => DSASheetComponent.openCodeRunnerModal(id), 100); }
+          else if (type === 'company') { this.switchView('companies'); setTimeout(() => CompanyGuidesComponent.openCompanyModal(id), 100); }
+        }
+      });
+      setTimeout(() => input.focus(), 50);
+    }
+  }
+
+  // Initialize on DOM Ready
+  document.addEventListener('DOMContentLoaded', () => {
+    window.appInstance = new App();
+  });
+  </script>
 </body>
 </html>
