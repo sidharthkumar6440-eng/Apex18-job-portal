@@ -27,32 +27,7 @@ Unlike traditional static job boards, Apex18 features a built-in interactive **D
 * **Asset Ecosystem:** Lucide React Icons
 * **Deployment & CI/CD:** Hosted on Vercel with automated GitHub pipelines
 
----
 
-## ⚡ How to Run Locally
-
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com.git
-   ```
-
-2. **Navigate into the project workspace:**
-   ```bash
-   cd Apex18-job-portal
-   ```
-
-3. **Install exact node dependencies:**
-   ```bash
-   npm install
-   ```
-
-4. **Initialize local development server:**
-   ```bash
-   npm run dev
-   ```
-
----
-<div align="center">
   <h3>🤝 Connect with Me</h3>
   <p>If you find this project valuable, please consider giving it a <b>⭐ Star</b>!</p>
   <p>Developed with 💙 by <b>Sidharth Kumar</b> — <i>Actively seeking Front-End Developer, Software Engineer Internships, and Full-Time Roles.</i></p>
