@@ -375,6 +375,9 @@ a:hover {
   font-size: 1.1rem;
 }
 
+/* Hidden on desktop — shown only on mobile via media query */
+.mobile-menu-btn { display: none; }
+
 /* --- Hero Banner & Stats Bar --- */
 .stats-banner {
   background: var(--gradient-card);
@@ -1705,11 +1708,33 @@ a:hover {
   .editor-right-panel { height: auto; min-height: 400px; }
   .test-results-panel { height: 160px; }
 
-  /* ATS Checker */
-  .report-header-row { flex-direction: column; text-align: center; gap: 16px; }
+  /* ATS Checker — always visible, stacks vertically */
+  .ats-main-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .ats-upload-card,
+  .ats-report-card,
+  .ats-report-content,
+  .ats-header {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    visibility: visible !important;
+  }
+  .report-header-row {
+    flex-direction: column;
+    text-align: center;
+    gap: 16px;
+  }
   .score-ring-wrapper { margin: 0 auto; }
   .report-footer { flex-direction: column; gap: 10px; width: 100%; }
   .report-footer .btn { width: 100%; }
+  .section-health-box { width: 100%; }
+  .advice-card { flex-direction: column; gap: 10px; }
+  .form-textarea { width: 100%; font-size: 0.9rem; }
+  .drag-drop-zone { padding: 24px 12px; }
+  #start-ats-scan-btn { width: 100%; }
 
   /* Drawer & Modals */
   .drawer-panel { max-width: 100vw; width: 100%; }
@@ -1752,6 +1777,14 @@ a:hover {
   .search-modal-layout { width: 100%; margin: 8px; }
   .search-input-header { padding: 10px; }
   .search-input-lg { font-size: 0.9rem; }
+
+  /* ATS on phones — explicit visibility guarantee */
+  .ats-main-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
+  .ats-upload-card, .ats-report-card { display: block !important; width: 100% !important; }
+  .score-ring-wrapper { width: 110px; height: 110px; margin: 0 auto; }
+  .score-number { font-size: 1.5rem; }
+  .health-label { font-size: 0.78rem; }
+  .form-select { width: 100%; font-size: 0.9rem; }
 }
 
 /* ============================================================
