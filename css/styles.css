@@ -1385,6 +1385,7 @@ a:hover {
 .bg-amber { background: var(--accent-amber); }
 .bg-cyan { background: var(--accent-cyan); }
 .bg-purple { background: #c084fc; }
+.bg-rose { background: var(--accent-rose); }
 
 /* Custom Placement Advice Cards */
 .advice-card {
