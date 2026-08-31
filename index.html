@@ -25,40 +25,59 @@
     <!-- Interactive Background Constellation Canvas -->
     <canvas id="welcome-canvas"></canvas>
 
-    <!-- Pulsating Neon Ambient Aura Rings & Nebula Glows -->
+    <!-- Clean Ambient Soft Glow Mesh (Uncluttered, No Chaotic Giant Rings) -->
     <div class="aura-ambient-container">
-      <div class="nebula-glow-orb nebula-cyan"></div>
-      <div class="nebula-glow-orb nebula-purple"></div>
-      <div class="nebula-glow-orb nebula-pink"></div>
-      <div class="aura-ring aura-ring-1"></div>
-      <div class="aura-ring aura-ring-2"></div>
-      <div class="aura-ring aura-ring-3"></div>
-      <div class="aura-ring aura-ring-4"></div>
+      <div class="welcome-ambient-mesh"></div>
+      <div class="welcome-ambient-mesh-2"></div>
     </div>
 
-    <!-- Hero Content -->
+    <!-- Hero Content: Elite Enterprise Dashboard Layout -->
     <div class="welcome-hero-content">
-      <div class="cyber-badge-glow">
+      <div class="enterprise-status-badge">
         <span class="cyber-pulse-dot"></span>
-        <span>APEX18 // NEXTGEN NEURAL WORKSPACE</span>
+        <span>APEX18 // ENTERPRISE TALENT BENCHMARK SUITE</span>
       </div>
 
-      <h1 class="welcome-hero-title">Apex18 — Decode Your Career</h1>
+      <h1 class="welcome-hero-title">Apex18 &mdash; <span class="welcome-title-accent">Decode Your Career</span></h1>
       
       <p class="welcome-hero-subtitle">
-        The ultimate tech placement intelligence suite. Experience deterministic ATS resume auditing, in-browser DSA code execution, real-time tech hiring trends, and Tier-1 MNC hiring blueprints.
+        The all-in-one AI career intelligence suite. Precision-engineered for ambitious tech candidates and tier-1 recruiters.
       </p>
 
-      <div class="welcome-highlights-row">
-        <span class="highlight-chip">⚡ 100% Deterministic ATS Scanner</span>
-        <span class="highlight-chip">💻 In-Browser DSA Code Runner</span>
-        <span class="highlight-chip">🏢 10+ Tier-1 MNC Blueprints</span>
-        <span class="highlight-chip">📈 Live Tech Hiring Trends</span>
+      <!-- 4-Pillar Enterprise Capability Grid -->
+      <div class="enterprise-capabilities-grid">
+        <div class="enterprise-cap-card">
+          <div class="cap-card-header">
+            <span>🎯</span>
+            <span>Deterministic ATS</span>
+          </div>
+          <p class="cap-card-desc">Mathematical keyword, section health & gap scoring.</p>
+        </div>
+        <div class="enterprise-cap-card">
+          <div class="cap-card-header">
+            <span>⚡</span>
+            <span>Live DSA Sandbox</span>
+          </div>
+          <p class="cap-card-desc">Execute code against testcases in your browser.</p>
+        </div>
+        <div class="enterprise-cap-card">
+          <div class="cap-card-header">
+            <span>🏢</span>
+            <span>10+ MNC Blueprints</span>
+          </div>
+          <p class="cap-card-desc">Verified round patterns & interview rubrics.</p>
+        </div>
+        <div class="enterprise-cap-card">
+          <div class="cap-card-header">
+            <span>📈</span>
+            <span>Market Intelligence</span>
+          </div>
+          <p class="cap-card-desc">Real-time tech hiring velocity & salary insights.</p>
+        </div>
       </div>
 
       <!-- Center CTA Button with Radar Ripple -->
       <div class="radar-ripple-btn-wrapper">
-        <span class="radar-ripple-ring"></span>
         <span class="radar-ripple-ring"></span>
         <span class="radar-ripple-ring"></span>
         <button id="btn-launch-welcome" class="btn-launch-workspace" type="button">
@@ -1738,7 +1757,14 @@
       // 3D Tilt Physics & Interactive Light Specular Glare on Mousemove
       if (authOverlay && authCard) {
         authOverlay.addEventListener('mousemove', (e) => {
-          if (window.innerWidth <= 768) return; // Disable heavy tilt on small mobile devices
+          if (window.innerWidth <= 768) return; // Disable on small mobile devices
+
+          // Ensure input boxes are 100% static: if an input has focus or cursor is hovering inside the form, lock card flat
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          if (activeTag === 'INPUT' || activeTag === 'SELECT' || activeTag === 'TEXTAREA' || e.target.closest('#auth-form') || e.target.closest('.floating-input-group')) {
+            authCard.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+            return;
+          }
 
           const rect = authCard.getBoundingClientRect();
           const cardCenterX = rect.left + rect.width / 2;
@@ -1750,10 +1776,10 @@
           const deltaX = (e.clientX - cardCenterX) / (rect.width / 2);
           const deltaY = (e.clientY - cardCenterY) / (rect.height / 2);
 
-          const rotX = Math.max(-12, Math.min(12, -deltaY * 10));
-          const rotY = Math.max(-14, Math.min(14, deltaX * 12));
+          const rotX = Math.max(-6, Math.min(6, -deltaY * 5));
+          const rotY = Math.max(-8, Math.min(8, deltaX * 6));
 
-          authCard.style.transform = `perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.02, 1.02, 1.02)`;
+          authCard.style.transform = `perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.01, 1.01, 1.01)`;
           authCard.style.setProperty('--mouse-x', `${mouseX}px`);
           authCard.style.setProperty('--mouse-y', `${mouseY}px`);
         });
@@ -1763,7 +1789,7 @@
         });
       }
 
-      // Close button
+      // Close button and Backdrop click
       if (closeBtn) {
         closeBtn.addEventListener('click', () => this.closeAuthModal());
       }
@@ -1772,6 +1798,11 @@
           if (e.target === authOverlay) this.closeAuthModal();
         });
       }
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && authOverlay && authOverlay.classList.contains('open')) {
+          this.closeAuthModal();
+        }
+      });
 
       // Mode Switchers
       if (tabLogin) tabLogin.addEventListener('click', () => this.setAuthMode('login'));

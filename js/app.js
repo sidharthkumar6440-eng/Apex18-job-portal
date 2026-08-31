@@ -259,7 +259,14 @@ class App {
     // 3D Tilt Physics & Interactive Light Specular Glare on Mousemove
     if (authOverlay && authCard) {
       authOverlay.addEventListener('mousemove', (e) => {
-        if (window.innerWidth <= 768) return; // Disable heavy tilt on small mobile devices
+        if (window.innerWidth <= 768) return; // Disable on small mobile devices
+
+        // Ensure input boxes are 100% static: if an input has focus or cursor is hovering inside the form, lock card flat
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (activeTag === 'INPUT' || activeTag === 'SELECT' || activeTag === 'TEXTAREA' || e.target.closest('#auth-form') || e.target.closest('.floating-input-group')) {
+          authCard.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+          return;
+        }
 
         const rect = authCard.getBoundingClientRect();
         const cardCenterX = rect.left + rect.width / 2;
@@ -271,10 +278,10 @@ class App {
         const deltaX = (e.clientX - cardCenterX) / (rect.width / 2);
         const deltaY = (e.clientY - cardCenterY) / (rect.height / 2);
 
-        const rotX = Math.max(-12, Math.min(12, -deltaY * 10));
-        const rotY = Math.max(-14, Math.min(14, deltaX * 12));
+        const rotX = Math.max(-6, Math.min(6, -deltaY * 5));
+        const rotY = Math.max(-8, Math.min(8, deltaX * 6));
 
-        authCard.style.transform = `perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.02, 1.02, 1.02)`;
+        authCard.style.transform = `perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.01, 1.01, 1.01)`;
         authCard.style.setProperty('--mouse-x', `${mouseX}px`);
         authCard.style.setProperty('--mouse-y', `${mouseY}px`);
       });
@@ -284,7 +291,7 @@ class App {
       });
     }
 
-    // Close button
+    // Close button and Backdrop click
     if (closeBtn) {
       closeBtn.addEventListener('click', () => this.closeAuthModal());
     }
@@ -293,6 +300,11 @@ class App {
         if (e.target === authOverlay) this.closeAuthModal();
       });
     }
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && authOverlay && authOverlay.classList.contains('open')) {
+        this.closeAuthModal();
+      }
+    });
 
     // Mode Switchers
     if (tabLogin) tabLogin.addEventListener('click', () => this.setAuthMode('login'));
