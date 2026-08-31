@@ -21,7 +21,6 @@ class App {
     this.initTheme();
     this.initNavigation();
     this.initGlobalSearch();
-    this.initWelcomeCanvas();
     this.initWelcomePortal();
     this.initAuthModal();
     this.updateUserProfileUI();
@@ -58,123 +57,21 @@ class App {
     }
   }
 
-  // Interactive Neon Particle Constellation on Welcome Canvas
-  initWelcomeCanvas() {
-    const canvas = document.getElementById('welcome-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    let animationFrameId;
-
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
-
-    window.addEventListener('resize', () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    });
-
-    const particles = [];
-    const particleCount = Math.min(55, Math.floor((width * height) / 18000));
-    const colors = ['#00f2fe', '#4facfe', '#7c3aed', '#ec4899', '#38bdf8'];
-
-    for (let i = 0; i < particleCount; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.7,
-        vy: (Math.random() - 0.5) * 0.7,
-        radius: Math.random() * 2.2 + 1,
-        color: colors[Math.floor(Math.random() * colors.length)]
-      });
-    }
-
-    let mouse = { x: null, y: null };
-    window.addEventListener('mousemove', (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    });
-    window.addEventListener('mouseleave', () => {
-      mouse.x = null;
-      mouse.y = null;
-    });
-
-    const drawParticles = () => {
-      ctx.clearRect(0, 0, width, height);
-
-      // Draw connections
-      for (let i = 0; i < particles.length; i++) {
-        for (let j = i + 1; j < particles.length; j++) {
-          const dx = particles[i].x - particles[j].x;
-          const dy = particles[i].y - particles[j].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-
-          if (dist < 125) {
-            const alpha = (1 - dist / 125) * 0.22;
-            ctx.strokeStyle = `rgba(0, 242, 254, ${alpha})`;
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(particles[i].x, particles[i].y);
-            ctx.lineTo(particles[j].x, particles[j].y);
-            ctx.stroke();
-          }
-        }
-      }
-
-      // Draw Mouse Interaction Lines
-      if (mouse.x !== null && mouse.y !== null) {
-        for (let i = 0; i < particles.length; i++) {
-          const dx = mouse.x - particles[i].x;
-          const dy = mouse.y - particles[i].y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < 160) {
-            const alpha = (1 - dist / 160) * 0.35;
-            ctx.strokeStyle = `rgba(124, 58, 237, ${alpha})`;
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.moveTo(mouse.x, mouse.y);
-            ctx.lineTo(particles[i].x, particles[i].y);
-            ctx.stroke();
-          }
-        }
-      }
-
-      // Update and draw particles
-      for (let p of particles) {
-        p.x += p.vx;
-        p.y += p.vy;
-
-        if (p.x < 0 || p.x > width) p.vx *= -1;
-        if (p.y < 0 || p.y > height) p.vy *= -1;
-
-        ctx.fillStyle = p.color;
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      animationFrameId = requestAnimationFrame(drawParticles);
-    };
-
-    drawParticles();
-  }
-
-  // Cinematic Welcome Screen Controls & Actions
+  // Clean Static Welcome Screen Controls & Direct Actions
   initWelcomePortal() {
     const stage = document.getElementById('welcome-portal-stage');
     const user = Storage.getUserSession();
 
-    // If user has an active session, hide the intro portal by default
-    if (user) {
-      if (stage) stage.classList.add('portal-hidden');
+    // If user has an active session, hide the intro portal
+    if (user && stage) {
+      stage.classList.add('portal-hidden');
     }
 
-    // Launch Workspace CTA button (with radar ripple)
+    // Launch Workspace CTA button
     const launchBtn = document.getElementById('btn-launch-welcome');
     if (launchBtn) {
       launchBtn.addEventListener('click', () => {
-        this.triggerFluidTransition(() => this.openAuthModal('login'));
+        this.openAuthModal('login');
       });
     }
 
@@ -191,9 +88,7 @@ class App {
         };
         Storage.setUserSession(recruiterUser);
         this.updateUserProfileUI();
-        this.triggerFluidTransition(() => {
-          this.closeWelcomePortal('Welcome Recruiter! Demo access granted.');
-        });
+        this.closeWelcomePortal('Welcome Recruiter! Demo access granted.');
       });
     }
 
@@ -201,7 +96,7 @@ class App {
     const signinBtn = document.getElementById('btn-welcome-signin');
     if (signinBtn) {
       signinBtn.addEventListener('click', () => {
-        this.triggerFluidTransition(() => this.openAuthModal('login'));
+        this.openAuthModal('login');
       });
     }
 
@@ -218,9 +113,7 @@ class App {
         };
         Storage.setUserSession(guestUser);
         this.updateUserProfileUI();
-        this.triggerFluidTransition(() => {
-          this.closeWelcomePortal('Welcome Guest! Workspace unlocked.');
-        });
+        this.closeWelcomePortal('Welcome Guest! Workspace unlocked.');
       });
     }
 
@@ -242,10 +135,9 @@ class App {
     }
   }
 
-  // 3D Movable Glassmorphic Auth Modal Controller
+  // 100% Static Clean Enterprise Auth Modal Controller
   initAuthModal() {
     const authOverlay = document.getElementById('auth-modal-overlay');
-    const authCard = document.getElementById('glass-auth-card');
     const closeBtn = document.getElementById('auth-modal-close');
     const tabLogin = document.getElementById('tab-login');
     const tabSignup = document.getElementById('tab-signup');
@@ -255,41 +147,6 @@ class App {
     const eyeToggle = document.getElementById('password-eye-toggle');
     const passwordInput = document.getElementById('auth-password-input');
     const authForm = document.getElementById('auth-form');
-
-    // 3D Tilt Physics & Interactive Light Specular Glare on Mousemove
-    if (authOverlay && authCard) {
-      authOverlay.addEventListener('mousemove', (e) => {
-        if (window.innerWidth <= 768) return; // Disable on small mobile devices
-
-        // Ensure input boxes are 100% static: if an input has focus or cursor is hovering inside the form, lock card flat
-        const activeTag = document.activeElement ? document.activeElement.tagName : '';
-        if (activeTag === 'INPUT' || activeTag === 'SELECT' || activeTag === 'TEXTAREA' || e.target.closest('#auth-form') || e.target.closest('.floating-input-group')) {
-          authCard.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-          return;
-        }
-
-        const rect = authCard.getBoundingClientRect();
-        const cardCenterX = rect.left + rect.width / 2;
-        const cardCenterY = rect.top + rect.height / 2;
-
-        const mouseX = e.clientX - rect.left;
-        const mouseY = e.clientY - rect.top;
-
-        const deltaX = (e.clientX - cardCenterX) / (rect.width / 2);
-        const deltaY = (e.clientY - cardCenterY) / (rect.height / 2);
-
-        const rotX = Math.max(-6, Math.min(6, -deltaY * 5));
-        const rotY = Math.max(-8, Math.min(8, deltaX * 6));
-
-        authCard.style.transform = `perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.01, 1.01, 1.01)`;
-        authCard.style.setProperty('--mouse-x', `${mouseX}px`);
-        authCard.style.setProperty('--mouse-y', `${mouseY}px`);
-      });
-
-      authOverlay.addEventListener('mouseleave', () => {
-        authCard.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-      });
-    }
 
     // Close button and Backdrop click
     if (closeBtn) {
@@ -353,7 +210,7 @@ class App {
           label.textContent = 'Security strength: Strong';
         } else {
           fill.style.backgroundColor = 'var(--accent-emerald)';
-          label.textContent = 'Security strength: Cyber-Grade Protected 🛡️';
+          label.textContent = 'Security strength: Protected 🛡️';
         }
       });
     }
@@ -413,22 +270,10 @@ class App {
           avatar: '👨‍💻'
         };
 
-        const submitBtn = document.getElementById('btn-auth-submit');
-        if (submitBtn) {
-          submitBtn.innerHTML = '<span>⚡ Initializing Neural Workspace...</span>';
-          submitBtn.disabled = true;
-        }
-
-        setTimeout(() => {
-          Storage.setUserSession(user);
-          this.updateUserProfileUI();
-          this.closeAuthModal();
-          this.closeWelcomePortal(`Identity Verified. Welcome aboard, ${user.name}!`);
-          if (submitBtn) {
-            submitBtn.innerHTML = '<span>Enter Workspace ⚡</span>';
-            submitBtn.disabled = false;
-          }
-        }, 450);
+        Storage.setUserSession(user);
+        this.updateUserProfileUI();
+        this.closeAuthModal();
+        this.closeWelcomePortal(`Identity Verified. Welcome aboard, ${user.name}!`);
       });
     }
   }
@@ -475,7 +320,7 @@ class App {
       authOverlay.classList.add('open');
       setTimeout(() => {
         document.getElementById('auth-email-input')?.focus();
-      }, 100);
+      }, 50);
     }
   }
 
@@ -489,20 +334,9 @@ class App {
     if (stage) stage.classList.add('portal-hidden');
   }
 
-  // Fluid Screen Wipe Transition Scene
+  // Direct Instant Transition
   triggerFluidTransition(callback) {
-    const wipe = document.getElementById('portal-fluid-wipe');
-    if (!wipe) {
-      if (callback) callback();
-      return;
-    }
-    wipe.classList.add('wiping');
-    setTimeout(() => {
-      if (callback) callback();
-    }, 250);
-    setTimeout(() => {
-      wipe.classList.remove('wiping');
-    }, 600);
+    if (callback) callback();
   }
 
   // Synchronize User Profile UI with Storage
