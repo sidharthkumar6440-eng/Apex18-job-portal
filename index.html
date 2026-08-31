@@ -18,6 +18,168 @@
 </head>
 <body>
 
+  <!-- ============================================================
+       CINEMATIC WELCOME PORTAL STAGE
+       ============================================================ -->
+  <div id="welcome-portal-stage">
+    <!-- Interactive Background Constellation Canvas -->
+    <canvas id="welcome-canvas"></canvas>
+
+    <!-- Pulsating Neon Ambient Aura Rings & Nebula Glows -->
+    <div class="aura-ambient-container">
+      <div class="nebula-glow-orb nebula-cyan"></div>
+      <div class="nebula-glow-orb nebula-purple"></div>
+      <div class="nebula-glow-orb nebula-pink"></div>
+      <div class="aura-ring aura-ring-1"></div>
+      <div class="aura-ring aura-ring-2"></div>
+      <div class="aura-ring aura-ring-3"></div>
+      <div class="aura-ring aura-ring-4"></div>
+    </div>
+
+    <!-- Hero Content -->
+    <div class="welcome-hero-content">
+      <div class="cyber-badge-glow">
+        <span class="cyber-pulse-dot"></span>
+        <span>APEX18 // NEXTGEN NEURAL WORKSPACE</span>
+      </div>
+
+      <h1 class="welcome-hero-title">Apex18 — Decode Your Career</h1>
+      
+      <p class="welcome-hero-subtitle">
+        The ultimate tech placement intelligence suite. Experience deterministic ATS resume auditing, in-browser DSA code execution, real-time tech hiring trends, and Tier-1 MNC hiring blueprints.
+      </p>
+
+      <div class="welcome-highlights-row">
+        <span class="highlight-chip">⚡ 100% Deterministic ATS Scanner</span>
+        <span class="highlight-chip">💻 In-Browser DSA Code Runner</span>
+        <span class="highlight-chip">🏢 10+ Tier-1 MNC Blueprints</span>
+        <span class="highlight-chip">📈 Live Tech Hiring Trends</span>
+      </div>
+
+      <!-- Center CTA Button with Radar Ripple -->
+      <div class="radar-ripple-btn-wrapper">
+        <span class="radar-ripple-ring"></span>
+        <span class="radar-ripple-ring"></span>
+        <span class="radar-ripple-ring"></span>
+        <button id="btn-launch-welcome" class="btn-launch-workspace" type="button">
+          <span>Launch Workspace ⚡</span>
+        </button>
+      </div>
+
+      <!-- Secondary Quick Actions -->
+      <div class="welcome-secondary-actions">
+        <button id="btn-welcome-recruiter" class="btn-welcome-secondary" type="button">
+          ⚡ Quick Recruiter Demo (1-Click)
+        </button>
+        <button id="btn-welcome-signin" class="btn-welcome-secondary" type="button">
+          🔑 Sign In / Register
+        </button>
+        <button id="btn-welcome-guest" class="btn-welcome-secondary" type="button">
+          🚀 Direct Guest Access
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen Fluid Wipe Transition Curtain -->
+  <div id="portal-fluid-wipe" class="portal-fluid-wipe"></div>
+
+  <!-- ============================================================
+       MOVABLE 3D GLASSMORHPIC AUTH MODAL
+       ============================================================ -->
+  <div id="auth-modal-overlay">
+    <div id="glass-auth-card" class="glass-auth-card">
+      <div class="glass-glare-effect"></div>
+      <button id="auth-modal-close" class="auth-modal-close" type="button" title="Close">&times;</button>
+
+      <div class="auth-card-header">
+        <div class="auth-brand-logo">
+          <span class="brand-icon">🚀</span>
+          <span>Apex<span style="color: var(--accent-cyan);">18</span></span>
+        </div>
+        <p id="auth-card-subtitle" class="auth-card-subtitle">Authenticate your candidate workstation</p>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="auth-mode-tabs">
+        <button id="tab-login" class="auth-tab-btn active" type="button">Log In</button>
+        <button id="tab-signup" class="auth-tab-btn" type="button">Create Account</button>
+      </div>
+
+      <!-- Quick 1-Click Recruiter Fill -->
+      <button id="btn-quick-recruiter-fill" class="btn-recruiter-fill" type="button">
+        ⚡ Fill Recruiter Demo Credentials (1-Click)
+      </button>
+
+      <!-- Auth Form -->
+      <form id="auth-form">
+        <!-- Sign-Up Specific Field: Candidate Name -->
+        <div id="signup-name-group" class="floating-input-group hidden">
+          <label for="auth-name-input">Candidate Full Name / Alias</label>
+          <div class="input-frame-wrapper">
+            <span class="input-lead-icon">👤</span>
+            <input type="text" id="auth-name-input" class="floating-input-control" placeholder="e.g. Sidharth Kumar">
+          </div>
+        </div>
+
+        <!-- Sign-Up Specific Field: Target Role -->
+        <div id="signup-role-group" class="floating-input-group hidden">
+          <label for="auth-target-track">Target Engineering Track</label>
+          <select id="auth-target-track" class="auth-role-select-box">
+            <option value="SDE 1 - Full Stack (Java/React)">SDE 1 - Full Stack (Java/React/SQL)</option>
+            <option value="Big Data Engineer (Python/Spark)">Big Data Engineer (Python/Spark/AWS)</option>
+            <option value="Frontend Engineer (React/TypeScript)">Frontend Engineer (React/TypeScript)</option>
+            <option value="AI / ML Engineer (PyTorch/RAG)">AI / Machine Learning Engineer (Python/PyTorch)</option>
+          </select>
+        </div>
+
+        <!-- User Email -->
+        <div class="floating-input-group">
+          <label for="auth-email-input">User Email / Workstation ID</label>
+          <div class="input-frame-wrapper">
+            <span class="input-lead-icon">✉️</span>
+            <input type="email" id="auth-email-input" class="floating-input-control" placeholder="name@apex18.tech" required>
+          </div>
+        </div>
+
+        <!-- Password / Security Key -->
+        <div class="floating-input-group">
+          <label for="auth-password-input">Security Key / Password</label>
+          <div class="input-frame-wrapper">
+            <span class="input-lead-icon">🔒</span>
+            <input type="password" id="auth-password-input" class="floating-input-control" placeholder="••••••••••••" required>
+            <button type="button" id="password-eye-toggle" class="password-eye-toggle-btn" title="Toggle password visibility">
+              👁️
+            </button>
+          </div>
+          <!-- Realtime Password Strength Indicator for Sign-Up -->
+          <div id="password-strength-container" class="hidden">
+            <div class="password-strength-track">
+              <div id="password-strength-fill" class="password-strength-fill"></div>
+            </div>
+            <small id="password-strength-label" class="text-muted text-xs mt-1" style="display: block;">Security strength: Enter 6+ chars</small>
+          </div>
+        </div>
+
+        <!-- Submit Button -->
+        <button type="submit" id="btn-auth-submit" class="btn-auth-submit">
+          <span>Enter Workspace ⚡</span>
+        </button>
+      </form>
+
+      <!-- Footer Switch Link & Guest Bypass -->
+      <div class="auth-footer-links">
+        <p class="auth-switch-text">
+          <span id="auth-switch-prompt">New to Apex18?</span>
+          <a id="auth-switch-btn" class="auth-switch-link">Create an Account</a>
+        </p>
+        <button id="btn-auth-guest-bypass" class="btn-guest-bypass" type="button">
+          🚀 Skip & Continue as Guest Explorer
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Navigation Header -->
   <header class="app-header">
     <div class="navbar-container">
@@ -36,6 +198,7 @@
       </nav>
 
       <div class="header-right-actions">
+        <button id="welcome-portal-trigger-btn" class="icon-btn" title="Welcome & Intro Portal">🌟</button>
         <button id="global-search-trigger" class="search-trigger-btn" title="Search everywhere (Ctrl+K)">
           <span>🔍</span>
           <span>Quick Search...</span>
@@ -45,6 +208,11 @@
           <span id="theme-toggle-icon">☀️</span>
           <span id="theme-toggle-text">Light Mode</span>
         </button>
+        <div id="nav-user-profile-widget" class="user-profile-pill" title="Candidate Profile & Identity">
+          <div class="profile-avatar-circle" id="nav-avatar-icon">👨‍💻</div>
+          <span id="nav-user-name">Guest User</span>
+          <span class="profile-status-dot"></span>
+        </div>
         <button id="mobile-menu-btn" class="icon-btn mobile-menu-btn" title="Menu">☰</button>
       </div>
     </div>
@@ -98,10 +266,20 @@
     DSA_PROGRESS: 'apex18_dsa_progress',
     QUIZ_SCORES: 'apex18_quiz_scores',
     THEME: 'apex18_theme_preference',
-    STREAK: 'apex18_user_streak'
+    STREAK: 'apex18_user_streak',
+    USER_SESSION: 'apex18_user_session'
   };
 
   const Storage = {
+    getUserSession() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_SESSION)) || null; } catch { return null; }
+    },
+    setUserSession(userData) {
+      localStorage.setItem(STORAGE_KEYS.USER_SESSION, JSON.stringify(userData));
+    },
+    clearUserSession() {
+      localStorage.removeItem(STORAGE_KEYS.USER_SESSION);
+    },
     getTheme() { return localStorage.getItem(STORAGE_KEYS.THEME) || 'dark'; },
     setTheme(theme) { localStorage.setItem(STORAGE_KEYS.THEME, theme); },
     getSavedJobs() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.SAVED_JOBS)) || []; } catch { return []; } },
@@ -1319,14 +1497,19 @@
   };
 
   // ============================================================
-  // MAIN APP CONTROLLER
+  // MAIN APP CONTROLLER WITH CINEMATIC WELCOME & AUTH WORKFLOW
   // ============================================================
   class App {
     constructor() {
       this.currentView = 'jobs';
+      this.authMode = 'login'; // 'login' or 'signup'
       this.initTheme();
       this.initNavigation();
       this.initGlobalSearch();
+      this.initWelcomeCanvas();
+      this.initWelcomePortal();
+      this.initAuthModal();
+      this.updateUserProfileUI();
       this.updateStats();
       this.renderCurrentView();
     }
@@ -1352,6 +1535,497 @@
       const textEl = document.getElementById('theme-toggle-text');
       if (theme === 'dark') { if (iconEl) iconEl.textContent = '☀️'; if (textEl) textEl.textContent = 'Light Mode'; }
       else { if (iconEl) iconEl.textContent = '🌙'; if (textEl) textEl.textContent = 'Dark Mode'; }
+    }
+
+    // Interactive Neon Particle Constellation on Welcome Canvas
+    initWelcomeCanvas() {
+      const canvas = document.getElementById('welcome-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let animationFrameId;
+
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const particles = [];
+      const particleCount = Math.min(55, Math.floor((width * height) / 18000));
+      const colors = ['#00f2fe', '#4facfe', '#7c3aed', '#ec4899', '#38bdf8'];
+
+      for (let i = 0; i < particleCount; i++) {
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: (Math.random() - 0.5) * 0.7,
+          vy: (Math.random() - 0.5) * 0.7,
+          radius: Math.random() * 2.2 + 1,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+
+      let mouse = { x: null, y: null };
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      });
+      window.addEventListener('mouseleave', () => {
+        mouse.x = null;
+        mouse.y = null;
+      });
+
+      const drawParticles = () => {
+        ctx.clearRect(0, 0, width, height);
+
+        // Draw connections
+        for (let i = 0; i < particles.length; i++) {
+          for (let j = i + 1; j < particles.length; j++) {
+            const dx = particles[i].x - particles[j].x;
+            const dy = particles[i].y - particles[j].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+
+            if (dist < 125) {
+              const alpha = (1 - dist / 125) * 0.22;
+              ctx.strokeStyle = `rgba(0, 242, 254, ${alpha})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(particles[i].x, particles[i].y);
+              ctx.lineTo(particles[j].x, particles[j].y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Draw Mouse Interaction Lines
+        if (mouse.x !== null && mouse.y !== null) {
+          for (let i = 0; i < particles.length; i++) {
+            const dx = mouse.x - particles[i].x;
+            const dy = mouse.y - particles[i].y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            if (dist < 160) {
+              const alpha = (1 - dist / 160) * 0.35;
+              ctx.strokeStyle = `rgba(124, 58, 237, ${alpha})`;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(mouse.x, mouse.y);
+              ctx.lineTo(particles[i].x, particles[i].y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Update and draw particles
+        for (let p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < 0 || p.x > width) p.vx *= -1;
+          if (p.y < 0 || p.y > height) p.vy *= -1;
+
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        animationFrameId = requestAnimationFrame(drawParticles);
+      };
+
+      drawParticles();
+    }
+
+    // Cinematic Welcome Screen Controls & Actions
+    initWelcomePortal() {
+      const stage = document.getElementById('welcome-portal-stage');
+      const user = Storage.getUserSession();
+
+      // If user has an active session, hide the intro portal by default
+      if (user) {
+        if (stage) stage.classList.add('portal-hidden');
+      }
+
+      // Launch Workspace CTA button (with radar ripple)
+      const launchBtn = document.getElementById('btn-launch-welcome');
+      if (launchBtn) {
+        launchBtn.addEventListener('click', () => {
+          this.triggerFluidTransition(() => this.openAuthModal('login'));
+        });
+      }
+
+      // 1-Click Recruiter Demo Button
+      const recruiterBtn = document.getElementById('btn-welcome-recruiter');
+      if (recruiterBtn) {
+        recruiterBtn.addEventListener('click', () => {
+          const recruiterUser = {
+            name: 'Senior Tech Recruiter',
+            email: 'recruiter.demo@apex18.tech',
+            role: 'Talent Acquisition Partner',
+            track: 'Tier-1 Hiring & ATS Screening',
+            avatar: '👔'
+          };
+          Storage.setUserSession(recruiterUser);
+          this.updateUserProfileUI();
+          this.triggerFluidTransition(() => {
+            this.closeWelcomePortal('Welcome Recruiter! Demo access granted.');
+          });
+        });
+      }
+
+      // Sign In / Register Secondary Button
+      const signinBtn = document.getElementById('btn-welcome-signin');
+      if (signinBtn) {
+        signinBtn.addEventListener('click', () => {
+          this.triggerFluidTransition(() => this.openAuthModal('login'));
+        });
+      }
+
+      // Direct Guest Access Button
+      const guestBtn = document.getElementById('btn-welcome-guest');
+      if (guestBtn) {
+        guestBtn.addEventListener('click', () => {
+          const guestUser = {
+            name: 'Guest Explorer',
+            email: 'guest.candidate@apex18.tech',
+            role: 'Candidate Member',
+            track: 'Full Stack Engineering',
+            avatar: '🚀'
+          };
+          Storage.setUserSession(guestUser);
+          this.updateUserProfileUI();
+          this.triggerFluidTransition(() => {
+            this.closeWelcomePortal('Welcome Guest! Workspace unlocked.');
+          });
+        });
+      }
+
+      // Top-Bar Welcome Portal Trigger (to re-open anytime)
+      const portalTriggerBtn = document.getElementById('welcome-portal-trigger-btn');
+      if (portalTriggerBtn) {
+        portalTriggerBtn.addEventListener('click', () => {
+          if (stage) {
+            stage.classList.remove('portal-hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      }
+
+      // Top-Bar Profile Widget click -> Open profile switcher dialog
+      const profileWidget = document.getElementById('nav-user-profile-widget');
+      if (profileWidget) {
+        profileWidget.addEventListener('click', () => this.openProfileDetailsModal());
+      }
+    }
+
+    // 3D Movable Glassmorphic Auth Modal Controller
+    initAuthModal() {
+      const authOverlay = document.getElementById('auth-modal-overlay');
+      const authCard = document.getElementById('glass-auth-card');
+      const closeBtn = document.getElementById('auth-modal-close');
+      const tabLogin = document.getElementById('tab-login');
+      const tabSignup = document.getElementById('tab-signup');
+      const switchBtn = document.getElementById('auth-switch-btn');
+      const recruiterFillBtn = document.getElementById('btn-quick-recruiter-fill');
+      const guestBypassBtn = document.getElementById('btn-auth-guest-bypass');
+      const eyeToggle = document.getElementById('password-eye-toggle');
+      const passwordInput = document.getElementById('auth-password-input');
+      const authForm = document.getElementById('auth-form');
+
+      // 3D Tilt Physics & Interactive Light Specular Glare on Mousemove
+      if (authOverlay && authCard) {
+        authOverlay.addEventListener('mousemove', (e) => {
+          if (window.innerWidth <= 768) return; // Disable heavy tilt on small mobile devices
+
+          const rect = authCard.getBoundingClientRect();
+          const cardCenterX = rect.left + rect.width / 2;
+          const cardCenterY = rect.top + rect.height / 2;
+
+          const mouseX = e.clientX - rect.left;
+          const mouseY = e.clientY - rect.top;
+
+          const deltaX = (e.clientX - cardCenterX) / (rect.width / 2);
+          const deltaY = (e.clientY - cardCenterY) / (rect.height / 2);
+
+          const rotX = Math.max(-12, Math.min(12, -deltaY * 10));
+          const rotY = Math.max(-14, Math.min(14, deltaX * 12));
+
+          authCard.style.transform = `perspective(1200px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.02, 1.02, 1.02)`;
+          authCard.style.setProperty('--mouse-x', `${mouseX}px`);
+          authCard.style.setProperty('--mouse-y', `${mouseY}px`);
+        });
+
+        authOverlay.addEventListener('mouseleave', () => {
+          authCard.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+        });
+      }
+
+      // Close button
+      if (closeBtn) {
+        closeBtn.addEventListener('click', () => this.closeAuthModal());
+      }
+      if (authOverlay) {
+        authOverlay.addEventListener('click', (e) => {
+          if (e.target === authOverlay) this.closeAuthModal();
+        });
+      }
+
+      // Mode Switchers
+      if (tabLogin) tabLogin.addEventListener('click', () => this.setAuthMode('login'));
+      if (tabSignup) tabSignup.addEventListener('click', () => this.setAuthMode('signup'));
+      if (switchBtn) {
+        switchBtn.addEventListener('click', () => {
+          this.setAuthMode(this.authMode === 'login' ? 'signup' : 'login');
+        });
+      }
+
+      // Password Eye Visibility Toggle
+      if (eyeToggle && passwordInput) {
+        eyeToggle.addEventListener('click', (e) => {
+          e.preventDefault();
+          const isPassword = passwordInput.getAttribute('type') === 'password';
+          passwordInput.setAttribute('type', isPassword ? 'text' : 'password');
+          eyeToggle.textContent = isPassword ? '🙈' : '👁️';
+          eyeToggle.title = isPassword ? 'Hide password' : 'Show password';
+        });
+      }
+
+      // Password Strength Real-time Analyzer in Sign-up Mode
+      if (passwordInput) {
+        passwordInput.addEventListener('input', (e) => {
+          if (this.authMode !== 'signup') return;
+          const val = e.target.value;
+          const fill = document.getElementById('password-strength-fill');
+          const label = document.getElementById('password-strength-label');
+          if (!fill || !label) return;
+
+          let score = 0;
+          if (val.length >= 6) score += 25;
+          if (/[A-Z]/.test(val)) score += 25;
+          if (/[0-9]/.test(val)) score += 25;
+          if (/[^A-Za-z0-9]/.test(val)) score += 25;
+
+          fill.style.width = score + '%';
+          if (score <= 25) {
+            fill.style.backgroundColor = 'var(--accent-rose)';
+            label.textContent = 'Security strength: Weak (Include uppercase, numbers & symbols)';
+          } else if (score <= 50) {
+            fill.style.backgroundColor = 'var(--accent-amber)';
+            label.textContent = 'Security strength: Moderate';
+          } else if (score <= 75) {
+            fill.style.backgroundColor = 'var(--accent-cyan)';
+            label.textContent = 'Security strength: Strong';
+          } else {
+            fill.style.backgroundColor = 'var(--accent-emerald)';
+            label.textContent = 'Security strength: Cyber-Grade Protected 🛡️';
+          }
+        });
+      }
+
+      // 1-Click Recruiter Fill Action
+      if (recruiterFillBtn) {
+        recruiterFillBtn.addEventListener('click', () => {
+          const emailInput = document.getElementById('auth-email-input');
+          const passInput = document.getElementById('auth-password-input');
+          if (emailInput) emailInput.value = 'recruiter.demo@apex18.tech';
+          if (passInput) passInput.value = 'Apex18#CyberRecruiter2026';
+
+          const recruiterUser = {
+            name: 'Senior Tech Recruiter',
+            email: 'recruiter.demo@apex18.tech',
+            role: 'Talent Acquisition Lead',
+            track: 'MNC Tech Hiring',
+            avatar: '👔'
+          };
+          Storage.setUserSession(recruiterUser);
+          this.updateUserProfileUI();
+          this.closeAuthModal();
+          this.closeWelcomePortal('Authenticated as Senior Tech Recruiter ⚡');
+        });
+      }
+
+      // Guest Bypass Action
+      if (guestBypassBtn) {
+        guestBypassBtn.addEventListener('click', () => {
+          const guestUser = {
+            name: 'Guest Candidate',
+            email: 'candidate@apex18.tech',
+            role: 'Engineering Aspirant',
+            track: 'Full Stack Track',
+            avatar: '👨‍💻'
+          };
+          Storage.setUserSession(guestUser);
+          this.updateUserProfileUI();
+          this.closeAuthModal();
+          this.closeWelcomePortal('Welcome Guest Candidate! Workspace ready.');
+        });
+      }
+
+      // Form Submit Handler
+      if (authForm) {
+        authForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const email = document.getElementById('auth-email-input')?.value.trim() || 'candidate@apex18.tech';
+          const name = document.getElementById('auth-name-input')?.value.trim() || (this.authMode === 'signup' ? 'New Candidate' : email.split('@')[0]);
+          const track = document.getElementById('auth-target-track')?.value || 'SDE 1 - Full Stack';
+
+          const user = {
+            name: name.charAt(0).toUpperCase() + name.slice(1),
+            email: email,
+            role: this.authMode === 'signup' ? 'Registered Candidate' : 'Verified Candidate',
+            track: track,
+            avatar: '👨‍💻'
+          };
+
+          const submitBtn = document.getElementById('btn-auth-submit');
+          if (submitBtn) {
+            submitBtn.innerHTML = '<span>⚡ Initializing Neural Workspace...</span>';
+            submitBtn.disabled = true;
+          }
+
+          setTimeout(() => {
+            Storage.setUserSession(user);
+            this.updateUserProfileUI();
+            this.closeAuthModal();
+            this.closeWelcomePortal(`Identity Verified. Welcome aboard, ${user.name}!`);
+            if (submitBtn) {
+              submitBtn.innerHTML = '<span>Enter Workspace ⚡</span>';
+              submitBtn.disabled = false;
+            }
+          }, 450);
+        });
+      }
+    }
+
+    setAuthMode(mode) {
+      this.authMode = mode;
+      const tabLogin = document.getElementById('tab-login');
+      const tabSignup = document.getElementById('tab-signup');
+      const nameGroup = document.getElementById('signup-name-group');
+      const roleGroup = document.getElementById('signup-role-group');
+      const passStrength = document.getElementById('password-strength-container');
+      const subtitle = document.getElementById('auth-card-subtitle');
+      const submitBtn = document.getElementById('btn-auth-submit');
+      const prompt = document.getElementById('auth-switch-prompt');
+      const switchBtn = document.getElementById('auth-switch-btn');
+
+      if (mode === 'signup') {
+        if (tabLogin) tabLogin.classList.remove('active');
+        if (tabSignup) tabSignup.classList.add('active');
+        if (nameGroup) nameGroup.classList.remove('hidden');
+        if (roleGroup) roleGroup.classList.remove('hidden');
+        if (passStrength) passStrength.classList.remove('hidden');
+        if (subtitle) subtitle.textContent = 'Create your placement candidate identity';
+        if (submitBtn) submitBtn.innerHTML = '<span>Create Identity & Enter 🚀</span>';
+        if (prompt) prompt.textContent = 'Already have an identity?';
+        if (switchBtn) switchBtn.textContent = 'Log In';
+      } else {
+        if (tabSignup) tabSignup.classList.remove('active');
+        if (tabLogin) tabLogin.classList.add('active');
+        if (nameGroup) nameGroup.classList.add('hidden');
+        if (roleGroup) roleGroup.classList.add('hidden');
+        if (passStrength) passStrength.classList.add('hidden');
+        if (subtitle) subtitle.textContent = 'Authenticate your candidate workstation';
+        if (submitBtn) submitBtn.innerHTML = '<span>Enter Workspace ⚡</span>';
+        if (prompt) prompt.textContent = 'New to Apex18?';
+        if (switchBtn) switchBtn.textContent = 'Create an Account';
+      }
+    }
+
+    openAuthModal(mode = 'login') {
+      this.setAuthMode(mode);
+      const authOverlay = document.getElementById('auth-modal-overlay');
+      if (authOverlay) {
+        authOverlay.classList.add('open');
+        setTimeout(() => {
+          document.getElementById('auth-email-input')?.focus();
+        }, 100);
+      }
+    }
+
+    closeAuthModal() {
+      const authOverlay = document.getElementById('auth-modal-overlay');
+      if (authOverlay) authOverlay.classList.remove('open');
+    }
+
+    closeWelcomePortal(message = '') {
+      const stage = document.getElementById('welcome-portal-stage');
+      if (stage) stage.classList.add('portal-hidden');
+    }
+
+    // Fluid Screen Wipe Transition Scene
+    triggerFluidTransition(callback) {
+      const wipe = document.getElementById('portal-fluid-wipe');
+      if (!wipe) {
+        if (callback) callback();
+        return;
+      }
+      wipe.classList.add('wiping');
+      setTimeout(() => {
+        if (callback) callback();
+      }, 250);
+      setTimeout(() => {
+        wipe.classList.remove('wiping');
+      }, 600);
+    }
+
+    // Synchronize User Profile UI with Storage
+    updateUserProfileUI() {
+      const user = Storage.getUserSession() || { name: 'Guest Explorer', role: 'Candidate Member', avatar: '👨‍💻' };
+      const nameEl = document.getElementById('nav-user-name');
+      const avatarEl = document.getElementById('nav-avatar-icon');
+      if (nameEl) nameEl.textContent = user.name;
+      if (avatarEl) avatarEl.textContent = user.avatar || '👨‍💻';
+    }
+
+    // Profile Details & Sign Out Modal
+    openProfileDetailsModal() {
+      const user = Storage.getUserSession() || { name: 'Guest Explorer', email: 'guest@apex18.tech', role: 'Guest Candidate', track: 'Full Stack Engineering', avatar: '👨‍💻' };
+      const modalOverlay = document.createElement('div');
+      modalOverlay.className = 'modal-overlay';
+      modalOverlay.id = 'profile-details-modal';
+      modalOverlay.innerHTML = `
+        <div class="modal-card card sm">
+          <div class="modal-header">
+            <h3>👤 Candidate Profile & Identity</h3>
+            <button class="modal-close-btn">&times;</button>
+          </div>
+          <div class="modal-body text-center py-4">
+            <div style="font-size: 3rem; margin-bottom: 10px;">${user.avatar || '👨‍💻'}</div>
+            <h4>${user.name}</h4>
+            <p class="text-cyan font-mono text-sm">${user.email}</p>
+            <div class="badge badge-accent mt-2" style="display: inline-block;">${user.role || 'Tier-1 Candidate'}</div>
+            <p class="text-muted text-xs mt-3">Target Track: <strong>${user.track || 'Full Stack SDE'}</strong></p>
+          </div>
+          <div class="modal-footer" style="display: flex; gap: 8px; justify-content: space-between;">
+            <button id="btn-reopen-welcome" class="btn btn-outline btn-sm">🌟 Open Welcome Portal</button>
+            <button id="btn-signout-user" class="btn btn-danger btn-sm">🚪 Switch / Sign Out</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(modalOverlay);
+
+      const close = () => modalOverlay.remove();
+      modalOverlay.querySelector('.modal-close-btn').addEventListener('click', close);
+      modalOverlay.addEventListener('click', (e) => { if (e.target === modalOverlay) close(); });
+
+      modalOverlay.querySelector('#btn-reopen-welcome').addEventListener('click', () => {
+        close();
+        const stage = document.getElementById('welcome-portal-stage');
+        if (stage) stage.classList.remove('portal-hidden');
+      });
+
+      modalOverlay.querySelector('#btn-signout-user').addEventListener('click', () => {
+        close();
+        Storage.clearUserSession();
+        this.updateUserProfileUI();
+        const stage = document.getElementById('welcome-portal-stage');
+        if (stage) stage.classList.remove('portal-hidden');
+        this.openAuthModal('login');
+      });
     }
 
     initNavigation() {

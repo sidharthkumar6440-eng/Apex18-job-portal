@@ -9,10 +9,26 @@ const STORAGE_KEYS = {
   DSA_PROGRESS: 'apex18_dsa_progress', // { problemId: { completed: bool, revision: bool, note: string } }
   QUIZ_SCORES: 'apex18_quiz_scores', // [ { date, category, score, total } ]
   THEME: 'apex18_theme_preference',
-  STREAK: 'apex18_user_streak'
+  STREAK: 'apex18_user_streak',
+  USER_SESSION: 'apex18_user_session'
 };
 
 export const Storage = {
+  // User Session & Authentication
+  getUserSession() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEYS.USER_SESSION)) || null;
+    } catch {
+      return null;
+    }
+  },
+  setUserSession(userData) {
+    localStorage.setItem(STORAGE_KEYS.USER_SESSION, JSON.stringify(userData));
+  },
+  clearUserSession() {
+    localStorage.removeItem(STORAGE_KEYS.USER_SESSION);
+  },
+
   // Theme
   getTheme() {
     return localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
