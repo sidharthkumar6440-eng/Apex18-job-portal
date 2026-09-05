@@ -1817,21 +1817,10 @@ a:hover {
 }
 
 /* ==========================================================================
-   CINEMATIC WELCOME PORTAL & ULTRA-PREMIUM AUTH WORKFLOW (ENTERPRISE EDITION)
+   STATIC ENTERPRISE WELCOME PORTAL & AUTH WORKFLOW
    ========================================================================== */
 
-/* Welcome Stage Overlay Container */
-#welcome-portal-stage {
-  position: fixed;
-  inset: 0;
-  z-index: 2100;
-  background: #070a13;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow-y: auto;
-  overflow-x: hidden;
-  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s;
+/* Welcome Stage Overlay Container - 100% Static, No Transforms */
 #welcome-portal-stage {
   position: fixed;
   inset: 0;
@@ -2128,6 +2117,7 @@ a:hover {
 
 .floating-input-group {
   margin-bottom: 16px;
+  transform: none !important;
 }
 .floating-input-group label {
   display: block;
@@ -2137,11 +2127,13 @@ a:hover {
   margin-bottom: 6px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  transform: none !important;
 }
 .input-frame-wrapper {
   position: relative;
   display: flex;
   align-items: center;
+  transform: none !important;
 }
 .floating-input-control {
   width: 100%;
@@ -2154,19 +2146,29 @@ a:hover {
   font-size: 0.92rem;
   transition: border-color 0.15s ease, background-color 0.15s ease;
   outline: none;
+  transform: none !important;
 }
-.floating-input-control:focus {
+.floating-input-control:focus,
+.floating-input-control:hover,
+.floating-input-control:active {
   border-color: var(--accent-cyan);
   background: rgba(0, 0, 0, 0.5);
+  transform: none !important;
 }
 .input-lead-icon {
   position: absolute;
   left: 14px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 0;
+  bottom: 0;
+  margin-top: auto;
+  margin-bottom: auto;
+  height: 20px;
+  display: flex;
+  align-items: center;
   font-size: 1.05rem;
   color: var(--text-muted);
   pointer-events: none;
+  transform: none !important;
 }
 .floating-input-control:focus ~ .input-lead-icon {
   color: var(--accent-cyan);
@@ -2176,21 +2178,26 @@ a:hover {
 .password-eye-toggle-btn {
   position: absolute;
   right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 0;
+  bottom: 0;
+  margin-top: auto;
+  margin-bottom: auto;
+  height: 28px;
   background: transparent;
   border: none;
   color: var(--text-muted);
   cursor: pointer;
-  padding: 6px 8px;
+  padding: 4px 6px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.15rem;
   border-radius: var(--radius-sm);
+  transform: none !important;
 }
 .password-eye-toggle-btn:hover {
   color: var(--accent-cyan);
+  transform: none !important;
 }
 
 /* Password Strength Indicator for Sign-Up */
@@ -2201,6 +2208,7 @@ a:hover {
   border-radius: var(--radius-full);
   margin-top: 6px;
   overflow: hidden;
+  transform: none !important;
 }
 .password-strength-fill {
   height: 100%;
@@ -2208,6 +2216,7 @@ a:hover {
   background: var(--accent-rose);
   border-radius: var(--radius-full);
   transition: width 0.2s ease;
+  transform: none !important;
 }
 
 /* Target Role Select in Sign-Up */
@@ -2362,3 +2371,57 @@ a:hover {
   .btn-launch-workspace { width: 100%; justify-content: center; padding: 13px 20px; font-size: 1rem; }
   .radar-ripple-btn-wrapper { width: 100%; }
 }
+
+/* ==========================================================================
+   STRICT 100% STATIC LOCKDOWN (Zero 3D Tilt, Zero Movement, Zero Parallax)
+   ========================================================================== */
+#welcome-portal-stage,
+#welcome-portal-stage *,
+#auth-modal-overlay,
+#auth-modal-overlay *,
+.welcome-hero-content,
+.welcome-hero-content *,
+.glass-auth-card,
+.glass-auth-card *,
+.enterprise-cap-card,
+.btn-launch-workspace,
+.btn-welcome-secondary,
+.btn-recruiter-fill,
+.btn-auth-submit,
+.floating-input-group,
+.floating-input-control {
+  perspective: none !important;
+  transform-style: flat !important;
+  backface-visibility: visible !important;
+}
+
+#welcome-portal-stage:hover,
+#welcome-portal-stage:focus,
+.welcome-hero-content:hover,
+.welcome-hero-content:focus,
+.glass-auth-card:hover,
+.glass-auth-card:focus,
+.enterprise-cap-card:hover,
+.enterprise-cap-card:focus,
+.btn-launch-workspace:hover,
+.btn-launch-workspace:focus,
+.btn-launch-workspace:active,
+.btn-welcome-secondary:hover,
+.btn-welcome-secondary:focus,
+.btn-recruiter-fill:hover,
+.btn-recruiter-fill:focus,
+.btn-auth-submit:hover,
+.btn-auth-submit:focus,
+.btn-auth-submit:active,
+#auth-form:hover,
+#auth-form:focus,
+.floating-input-group:hover,
+.floating-input-group:focus,
+.input-frame-wrapper:hover,
+.input-frame-wrapper:focus,
+.floating-input-control:hover,
+.floating-input-control:focus,
+.floating-input-control:active {
+  transform: none !important;
+}
+
