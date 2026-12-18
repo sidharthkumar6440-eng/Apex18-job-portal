@@ -2425,3 +2425,16 @@ a:hover {
   transform: none !important;
 }
 
+.auth-error-message {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+  border-radius: var(--radius-sm);
+  color: #fca5a5;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 9px 12px;
+  margin-bottom: 12px;
+  text-align: center;
+  transform: none !important;
+}
+

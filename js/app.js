@@ -254,11 +254,32 @@ class App {
       });
     }
 
-    // Form Submit Handler
+    // Direct Form Submit Handler -> Validate non-empty fields and enter workspace immediately
+    const emailInputEl = document.getElementById('auth-email-input');
+    if (emailInputEl) {
+      emailInputEl.addEventListener('input', () => this.clearAuthError());
+    }
+    if (passwordInput) {
+      passwordInput.addEventListener('input', () => this.clearAuthError());
+    }
+
     if (authForm) {
       authForm.addEventListener('submit', (e) => {
         e.preventDefault();
-        const email = document.getElementById('auth-email-input')?.value.trim() || 'candidate@apex18.tech';
+        const email = document.getElementById('auth-email-input')?.value.trim() || '';
+        const password = document.getElementById('auth-password-input')?.value.trim() || '';
+
+        if (!email || !password) {
+          this.showAuthError('Please enter both your email address and password.');
+          if (!email) {
+            document.getElementById('auth-email-input')?.focus();
+          } else {
+            document.getElementById('auth-password-input')?.focus();
+          }
+          return;
+        }
+
+        this.clearAuthError();
         const name = document.getElementById('auth-name-input')?.value.trim() || (this.authMode === 'signup' ? 'New Candidate' : email.split('@')[0]);
         const track = document.getElementById('auth-target-track')?.value || 'SDE 1 - Full Stack';
 
@@ -278,8 +299,25 @@ class App {
     }
   }
 
+  showAuthError(message) {
+    const errorEl = document.getElementById('auth-error-message');
+    if (errorEl) {
+      errorEl.textContent = message;
+      errorEl.classList.remove('hidden');
+    }
+  }
+
+  clearAuthError() {
+    const errorEl = document.getElementById('auth-error-message');
+    if (errorEl) {
+      errorEl.textContent = '';
+      errorEl.classList.add('hidden');
+    }
+  }
+
   setAuthMode(mode) {
     this.authMode = mode;
+    this.clearAuthError();
     const tabLogin = document.getElementById('tab-login');
     const tabSignup = document.getElementById('tab-signup');
     const nameGroup = document.getElementById('signup-name-group');
@@ -297,7 +335,7 @@ class App {
       if (roleGroup) roleGroup.classList.remove('hidden');
       if (passStrength) passStrength.classList.remove('hidden');
       if (subtitle) subtitle.textContent = 'Create your placement candidate identity';
-      if (submitBtn) submitBtn.innerHTML = '<span>Create Identity & Enter 🚀</span>';
+      if (submitBtn) submitBtn.innerHTML = '<span>Create Account</span>';
       if (prompt) prompt.textContent = 'Already have an identity?';
       if (switchBtn) switchBtn.textContent = 'Log In';
     } else {
@@ -307,7 +345,7 @@ class App {
       if (roleGroup) roleGroup.classList.add('hidden');
       if (passStrength) passStrength.classList.add('hidden');
       if (subtitle) subtitle.textContent = 'Authenticate your candidate workstation';
-      if (submitBtn) submitBtn.innerHTML = '<span>Enter Workspace ⚡</span>';
+      if (submitBtn) submitBtn.innerHTML = '<span>Log In</span>';
       if (prompt) prompt.textContent = 'New to Apex18?';
       if (switchBtn) switchBtn.textContent = 'Create an Account';
     }
