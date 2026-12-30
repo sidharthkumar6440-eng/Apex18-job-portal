@@ -1187,6 +1187,20 @@ a:hover {
   overflow-y: auto;
   color: var(--text-muted);
 }
+.test-case-line {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 0;
+}
+.test-case-line code {
+  color: var(--text-heading);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.text-success { color: var(--accent-emerald); font-weight: 600; }
+.text-danger { color: var(--accent-rose); font-weight: 600; }
 
 /* --- ATS Resume Optimizer & Score Ring Styles --- */
 .ats-main-grid {

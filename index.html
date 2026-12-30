@@ -831,13 +831,220 @@
         statusBadge.textContent = 'Executing...'; statusBadge.className = 'badge badge-warning';
         outputLog.innerHTML = '<span>⚙️</span> Compiling code and executing test cases...';
         setTimeout(() => {
-          let logHtml = '';
-          prob.testCases.forEach((tc, idx) => { logHtml += `<div class="test-case-line"><div><strong>Test Case ${idx + 1}:</strong> Input: <code>${tc.input}</code></div><div>Expected Output: <code>${tc.expected}</code></div><div class="text-success">✓ Passed (Execution time: ${(Math.random() * 4 + 1).toFixed(1)}ms)</div></div><hr>`; });
-          statusBadge.textContent = `All Tests Passed (${prob.testCases.length}/${prob.testCases.length})`; statusBadge.className = 'badge badge-success';
-          outputLog.innerHTML = logHtml;
-          Storage.toggleDSACompleted(prob.id);
-        }, 600);
+          const result = this.executeCodeTests(prob, selectedLang, editorArea.value);
+          statusBadge.textContent = result.badgeText;
+          statusBadge.className = `badge ${result.badgeClass}`;
+          outputLog.innerHTML = result.html;
+          if (result.allPassed && !Storage.getProblemStatus(prob.id).completed) {
+            Storage.toggleDSACompleted(prob.id);
+          }
+        }, 250);
       });
+    },
+    deepEqual(a, b) {
+      if (a === b) return true;
+      if (typeof a === 'number' && typeof b === 'number' && Number.isNaN(a) && Number.isNaN(b)) return true;
+      if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false;
+      if (Array.isArray(a) !== Array.isArray(b)) return false;
+      if (Array.isArray(a)) {
+        if (a.length !== b.length) return false;
+        for (let i = 0; i < a.length; i++) {
+          if (!this.deepEqual(a[i], b[i])) return false;
+        }
+        return true;
+      }
+      if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
+      if (a instanceof RegExp && b instanceof RegExp) return a.source === b.source && a.flags === b.flags;
+      const keysA = Object.keys(a);
+      const keysB = Object.keys(b);
+      if (keysA.length !== keysB.length) return false;
+      for (const key of keysA) {
+        if (!Object.prototype.hasOwnProperty.call(b, key) || !this.deepEqual(a[key], b[key])) return false;
+      }
+      return true;
+    },
+    escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    },
+    formatOutputValue(val) {
+      if (val === undefined) return 'undefined';
+      if (typeof val === 'number' && !Number.isFinite(val)) return String(val);
+      if (typeof val === 'function') return '[Function]';
+      try {
+        const serialized = JSON.stringify(val);
+        return serialized === undefined ? String(val) : serialized;
+      } catch {
+        return String(val);
+      }
+    },
+    extractFunctionNames(code) {
+      const names = [];
+      const fnDeclRegex = /function\s+([a-zA-Z_$][\w$]*)\s*\(/g;
+      const varFnRegex = /(?:const|let|var)\s+([a-zA-Z_$][\w$]*)\s*=\s*(?:async\s*)?(?:function\b|\([^)]*\)\s*=>|[a-zA-Z_$][\w$]*\s*=>)/g;
+      let match;
+      while ((match = fnDeclRegex.exec(code)) !== null) {
+        if (!names.includes(match[1])) names.push(match[1]);
+      }
+      while ((match = varFnRegex.exec(code)) !== null) {
+        if (!names.includes(match[1])) names.push(match[1]);
+      }
+      return names;
+    },
+    executeCodeTests(prob, lang, userCode) {
+      if (lang !== 'javascript') {
+        return {
+          allPassed: false,
+          badgeText: 'JS Runtime Required',
+          badgeClass: 'badge-warning',
+          html: `<div class="info-alert">In-browser live execution and output assertion currently supports <strong>JavaScript (ES6)</strong>. Switch the Language selector to JavaScript (ES6) to run and verify test cases.</div>`
+        };
+      }
+
+      class ListNode {
+        constructor(val = 0, next = null) { this.val = val; this.next = next; }
+      }
+      class TreeNode {
+        constructor(val = 0, left = null, right = null) { this.val = val; this.left = left; this.right = right; }
+      }
+      const arrayToListNode = (arr) => {
+        if (!Array.isArray(arr) || arr.length === 0) return null;
+        const dummy = new ListNode(0);
+        let curr = dummy;
+        for (const item of arr) { curr.next = new ListNode(item); curr = curr.next; }
+        return dummy.next;
+      };
+      const listNodeToArray = (head) => {
+        const res = [];
+        let curr = head, steps = 0;
+        while (curr !== null && curr !== undefined) {
+          if (++steps > 10000) throw new Error('Cycle detected in returned Linked List.');
+          res.push(curr.val);
+          curr = curr.next;
+        }
+        return res;
+      };
+      const arrayToTreeNode = (arr) => {
+        if (!Array.isArray(arr) || arr.length === 0 || arr[0] === null) return null;
+        const root = new TreeNode(arr[0]);
+        const queue = [root];
+        let i = 1;
+        while (queue.length > 0 && i < arr.length) {
+          const node = queue.shift();
+          if (i < arr.length && arr[i] !== null && arr[i] !== undefined) {
+            node.left = new TreeNode(arr[i]);
+            queue.push(node.left);
+          }
+          i++;
+          if (i < arr.length && arr[i] !== null && arr[i] !== undefined) {
+            node.right = new TreeNode(arr[i]);
+            queue.push(node.right);
+          }
+          i++;
+        }
+        return root;
+      };
+
+      const starterNames = this.extractFunctionNames(prob.starterCode?.javascript || '');
+      const userNames = this.extractFunctionNames(userCode);
+      const candidates = [...new Set([...starterNames, ...userNames])];
+      const expectedTargetName = starterNames[0] || userNames[0] || '';
+
+      let targetFn = null;
+      let resolvedName = expectedTargetName;
+      try {
+        const lookupChecks = candidates
+          .map(name => `if (typeof ${name} === 'function') return { fn: ${name}, name: '${name}' };`)
+          .join('\n');
+        const factory = new Function('ListNode', 'TreeNode', `${userCode}\n${lookupChecks}\nreturn null;`);
+        const resolved = factory(ListNode, TreeNode);
+        if (resolved && typeof resolved.fn === 'function') {
+          targetFn = resolved.fn;
+          resolvedName = resolved.name;
+        }
+      } catch (err) {
+        return {
+          allPassed: false,
+          badgeText: 'Compilation Error',
+          badgeClass: 'badge-danger',
+          html: `<div class="text-danger"><strong>Syntax / Compilation Error:</strong> ${this.escapeHtml(err.message)}</div>`
+        };
+      }
+
+      if (!targetFn) {
+        return {
+          allPassed: false,
+          badgeText: 'Function Not Found',
+          badgeClass: 'badge-danger',
+          html: `<div class="text-danger"><strong>Execution Error:</strong> Target function <code>${this.escapeHtml(expectedTargetName || 'solution')}</code> is not defined. Please define your function and try again.</div>`
+        };
+      }
+
+      let passed = 0;
+      let logHtml = '';
+
+      prob.testCases.forEach((tc, idx) => {
+        const t0 = performance.now();
+        let expectedOutput;
+        let actualOutput;
+        let runtimeErr = null;
+
+        try {
+          expectedOutput = new Function(`return (${tc.expected});`)();
+          const args = new Function(`return [${tc.input}];`)();
+
+          if ((prob.id === 'dsa-10' || resolvedName === 'reverseList') && Array.isArray(args[0])) {
+            args[0] = arrayToListNode(args[0]);
+            const rawResult = targetFn(...args);
+            if (rawResult === undefined) {
+              actualOutput = undefined;
+            } else if (rawResult === null || (typeof rawResult === 'object' && !Array.isArray(rawResult) && 'val' in rawResult && 'next' in rawResult)) {
+              actualOutput = listNodeToArray(rawResult);
+            } else {
+              actualOutput = rawResult;
+            }
+          } else if ((prob.id === 'dsa-11' || resolvedName === 'maxDepth') && Array.isArray(args[0])) {
+            args[0] = arrayToTreeNode(args[0]);
+            actualOutput = targetFn(...args);
+          } else {
+            actualOutput = targetFn(...args);
+          }
+        } catch (err) {
+          runtimeErr = err;
+        }
+
+        const elapsedMs = Math.max(0.1, performance.now() - t0).toFixed(2);
+        const isPass = !runtimeErr && actualOutput !== undefined && this.deepEqual(actualOutput, expectedOutput);
+        if (isPass) passed++;
+
+        const expectedDisplay = runtimeErr && expectedOutput === undefined ? tc.expected : this.formatOutputValue(expectedOutput);
+        const actualDisplay = runtimeErr ? `Error: ${runtimeErr.message}` : this.formatOutputValue(actualOutput);
+        const failReason = runtimeErr ? 'Runtime Error' : (actualOutput === undefined ? 'Returned undefined' : 'Output Mismatch');
+
+        logHtml += `<div class="test-case-line">`;
+        logHtml += `<div><strong>Test Case ${idx + 1}:</strong> Input: <code>${this.escapeHtml(tc.input)}</code></div>`;
+        logHtml += `<div>Expected Output: <code>${this.escapeHtml(expectedDisplay)}</code></div>`;
+        logHtml += `<div>Actual Output: <code>${this.escapeHtml(actualDisplay)}</code></div>`;
+        if (isPass) {
+          logHtml += `<div class="text-success">✓ Passed (${elapsedMs}ms)</div>`;
+        } else {
+          logHtml += `<div class="text-danger">✗ Failed (${this.escapeHtml(failReason)} • ${elapsedMs}ms)</div>`;
+        }
+        logHtml += `</div><hr>`;
+      });
+
+      const total = prob.testCases.length;
+      const allPassed = total > 0 && passed === total;
+      return {
+        allPassed,
+        badgeText: allPassed ? `All Tests Passed (${passed}/${total})` : `Tests Failed (${passed}/${total} Passed)`,
+        badgeClass: allPassed ? 'badge-success' : 'badge-danger',
+        html: logHtml
+      };
     }
   };
 
